@@ -384,6 +384,7 @@
             font-size: 15px;
             text-decoration: none;
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: inherit;
             cursor: pointer;
             border: none;
         }
@@ -869,6 +870,18 @@
         }
 
         /* Blog Cards */
+        .blog-card.is-collapsed {
+            display: none;
+        }
+
+        .blog-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 48px;
+        }
+
         .blog-card {
             background: var(--bg-secondary);
             border: 1px solid var(--border);
@@ -1727,22 +1740,37 @@
                 <div class="section-label">Knowledge Sharing</div>
                 <h2 class="section-title">Latest Articles</h2>
             </div>
-            <div class="projects-grid">
+            <!-- Newest first. The first 6 cards show; the rest appear with "Show more". -->
+            <div class="projects-grid" id="blogGrid">
                 <!-- Blog Post 1 - Abilytics -->
-                <a href="https://abilytics.com/deepseek-unleashed-part-2-the-core/" target="_blank" class="blog-card">
+                <a href="https://abilytics.com/insights/rebuilding-internal-sales-copilot-databricks-rag-production" target="_blank" rel="noopener" class="blog-card">
                     <div class="blog-card-header">
                         <span class="blog-tag" style="background: rgba(167, 139, 250, 0.15); color: #a78bfa;">Abilytics</span>
+                        <span class="blog-read-time">Databricks · RAG</span>
+                    </div>
+                    <h3 class="blog-title">Rebuilding Our Internal Sales Copilot on Databricks: From RAG to Production</h3>
+                    <p class="blog-excerpt">Moving an internal sales copilot from AWS to Databricks, and rebuilding its retrieval pipeline from an in-memory store to Delta tables and Vector Search.</p>
+                    <div class="blog-footer">
+                        <span class="blog-date">Aug 2026 · Abilytics</span>
+                        <span class="blog-link">Read More →</span>
+                    </div>
+                </a>
+
+                <!-- Blog Post 2 - DeepSeek Part 2 -->
+                <a href="https://content.mkarjun.com/deepseek-unleashed-part-2-the-core" target="_blank" class="blog-card">
+                    <div class="blog-card-header">
+                        <span class="blog-tag">AI/ML</span>
                         <span class="blog-read-time">12 min read</span>
                     </div>
                     <h3 class="blog-title">DeepSeek Unleashed – Part 2: The Core</h3>
                     <p class="blog-excerpt">Run DeepSeek locally with Ollama — turn your laptop into a private LLM playground. No cloud bills, full control, production-ready.</p>
                     <div class="blog-footer">
-                        <span class="blog-date">Published on Abilytics</span>
+                        <span class="blog-date">Apr 27, 2025</span>
                         <span class="blog-link">Read More →</span>
                     </div>
                 </a>
 
-                <!-- Blog Post 2 - Personal -->
+                <!-- Blog Post 3 - Personal -->
                 <a href="https://content.mkarjun.com/deepseek-from-bedrock-to-control" target="_blank" class="blog-card">
                     <div class="blog-card-header">
                         <span class="blog-tag">AI/ML</span>
@@ -1756,7 +1784,7 @@
                     </div>
                 </a>
 
-                <!-- Blog Post 3 -->
+                <!-- Blog Post 4 -->
                 <a href="https://content.mkarjun.com/the-future-of-platform-engineering-2025" target="_blank" class="blog-card">
                     <div class="blog-card-header">
                         <span class="blog-tag">Platform Engineering</span>
@@ -1770,7 +1798,7 @@
                     </div>
                 </a>
 
-                <!-- Blog Post 4 -->
+                <!-- Blog Post 5 -->
                 <a href="https://content.mkarjun.com/elevate-your-container-game-simplifying-container-development-with-finch" target="_blank" class="blog-card">
                     <div class="blog-card-header">
                         <span class="blog-tag">Containers</span>
@@ -1784,7 +1812,8 @@
                     </div>
                 </a>
             </div>
-            <div style="text-align: center; margin-top: 48px;">
+            <div class="blog-actions">
+                <button type="button" class="btn btn-secondary" id="blogShowMore" aria-controls="blogGrid" aria-expanded="false" hidden>Show more</button>
                 <a href="https://content.mkarjun.com" target="_blank" class="btn btn-secondary">
                     View All Articles on Hashnode
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
@@ -1963,6 +1992,25 @@
             el.style.transition = 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)';
             observer.observe(el);
         });
+
+        // Articles: show the latest 6, reveal the rest on demand
+        const BLOG_VISIBLE = 6;
+        const blogCards = document.querySelectorAll('#blogGrid .blog-card');
+        const blogShowMore = document.getElementById('blogShowMore');
+        if (blogCards.length > BLOG_VISIBLE) {
+            blogCards.forEach((card, i) => {
+                if (i >= BLOG_VISIBLE) card.classList.add('is-collapsed');
+            });
+            blogShowMore.hidden = false;
+            blogShowMore.addEventListener('click', () => {
+                const expand = blogShowMore.getAttribute('aria-expanded') !== 'true';
+                blogCards.forEach((card, i) => {
+                    if (i >= BLOG_VISIBLE) card.classList.toggle('is-collapsed', !expand);
+                });
+                blogShowMore.setAttribute('aria-expanded', String(expand));
+                blogShowMore.textContent = expand ? 'Show less' : 'Show more';
+            });
+        }
 
         // Stagger animation for skill categories
         document.querySelectorAll('.skill-category').forEach((el, index) => {

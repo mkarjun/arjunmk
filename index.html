@@ -21,6 +21,7 @@
     <meta name="twitter:image" content="https://mkarjun.com/og-image.png">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <meta name="theme-color" content="#0a0a0b">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <link rel="canonical" href="https://mkarjun.com/">
     <title>Arjun Manoj Kumar | DevOps Engineer, AWS · Azure · GCP</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -773,6 +774,10 @@
 
         .about-image-container:hover::before {
             opacity: 0.5;
+        }
+
+        .about-image-container picture {
+            display: contents;
         }
 
         .about-image-container img {
@@ -1693,7 +1698,10 @@
             <div class="about-grid">
                 <div class="about-image">
                     <div class="about-image-container">
-                        <img src="profile.jpg" alt="Portrait of Arjun Manoj Kumar" width="590" height="376" loading="lazy" decoding="async">
+                        <picture>
+                            <source srcset="profile.webp" type="image/webp">
+                            <img src="profile.jpg" alt="Portrait of Arjun Manoj Kumar" width="590" height="376" loading="lazy" decoding="async">
+                        </picture>
                     </div>
                     <div class="about-floating-card">
                         <div class="about-floating-value">2000+</div>

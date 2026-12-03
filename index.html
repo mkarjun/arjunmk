@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Arjun Manoj Kumar is a DevOps Engineer in Kerala, India with 6+ years across AWS, Azure, GCP, Terraform, Kubernetes and CI/CD, working towards MLOps and AI infrastructure: LLM fine-tuning, RAG and small language models.">
+    <meta name="description" content="Arjun Manoj Kumar, DevOps Engineer in Kerala, India: 6+ years on AWS, Azure, GCP, Terraform and Kubernetes, moving into MLOps and AI infrastructure.">
     <meta name="author" content="Arjun Manoj Kumar">
     <meta property="og:title" content="Arjun Manoj Kumar | DevOps Engineer">
     <meta property="og:site_name" content="Arjun Manoj Kumar">
@@ -61,7 +61,17 @@
       "mainEntity": {
         "@id": "https://mkarjun.com/#person"
       },
-      "dateModified": "2026-12-03"
+      "dateModified": "2026-12-03",
+      "speakable": {
+        "@type": "SpeakableSpecification",
+        "cssSelector": [
+          ".hero-subtitle",
+          ".faq-answer"
+        ]
+      },
+      "hasPart": {
+        "@id": "https://mkarjun.com/#faq"
+      }
     },
     {
       "@type": "Person",
@@ -210,6 +220,59 @@
             "author": {
               "@id": "https://mkarjun.com/#person"
             }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://mkarjun.com/#faq",
+      "url": "https://mkarjun.com/#faq",
+      "isPartOf": {
+        "@id": "https://mkarjun.com/#website"
+      },
+      "about": {
+        "@id": "https://mkarjun.com/#person"
+      },
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Who is Arjun Manoj Kumar?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Arjun Manoj Kumar is a DevOps Engineer based in Kozhikode, Kerala, India, with over six years of experience running cloud infrastructure on AWS, Azure and Google Cloud. Arjun works with Terraform, Kubernetes, Docker and CI/CD, and is moving into MLOps and AI infrastructure."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does Arjun work on in AI and machine learning?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Arjun fine-tunes and deploys small language models, builds retrieval-augmented generation (RAG) pipelines on Databricks with Vector Search, and runs LLMs such as DeepSeek on AWS Bedrock and locally with Ollama. Arjun also built Course Creator, an AI app that turns any topic into a structured course."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What research has Arjun published?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Arjun co-authored \"Small Language Models for Industrial Security: Log Analysis and Incident Response in Production Environments\", presented at ICAIEI 2026 on 22 February 2026. A fine-tuned Qwen2.5-1.5B model reached 96.6% accuracy on UNSW-NB15 with 75 ms average latency."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which cloud platforms and DevOps tools does Arjun use?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "AWS (ECS, Lambda, API Gateway, CodePipeline), Azure, and Google Cloud (Cloud Run, Cloud SQL). Terraform and CloudFormation for infrastructure as code, Jenkins and GitHub Actions for CI/CD, and Docker and Kubernetes for containers."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How can I contact Arjun?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Email arjun@mkarjun.com, book a call through Calendly at calendly.com/arjun-mkarjun, or connect on LinkedIn."
           }
         }
       ]
@@ -1296,6 +1359,33 @@
             }
         }
 
+        /* FAQ Section */
+        .faq-list {
+            display: grid;
+            gap: 16px;
+            max-width: 900px;
+        }
+
+        .faq-item {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px 28px;
+        }
+
+        .faq-question {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 19px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .faq-answer {
+            color: var(--text-secondary);
+            font-size: 15px;
+            line-height: 1.7;
+        }
+
         /* Contact Section */
         .contact {
             background: var(--bg-secondary);
@@ -2095,6 +2185,38 @@
                             <span>Incident Response</span>
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section (answer-engine friendly) -->
+    <section class="section" id="faq">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-label">Quick Answers</div>
+                <h2 class="section-title">Frequently Asked Questions</h2>
+            </div>
+            <div class="faq-list">
+                <div class="faq-item">
+                    <h3 class="faq-question">Who is Arjun Manoj Kumar?</h3>
+                    <p class="faq-answer">Arjun Manoj Kumar is a DevOps Engineer based in Kozhikode, Kerala, India, with over six years of experience running cloud infrastructure on AWS, Azure and Google Cloud. Arjun works with Terraform, Kubernetes, Docker and CI/CD, and is moving into MLOps and AI infrastructure.</p>
+                </div>
+                <div class="faq-item">
+                    <h3 class="faq-question">What does Arjun work on in AI and machine learning?</h3>
+                    <p class="faq-answer">Arjun fine-tunes and deploys small language models, builds retrieval-augmented generation (RAG) pipelines on Databricks with Vector Search, and runs LLMs such as DeepSeek on AWS Bedrock and locally with Ollama. Arjun also built Course Creator, an AI app that turns any topic into a structured course.</p>
+                </div>
+                <div class="faq-item">
+                    <h3 class="faq-question">What research has Arjun published?</h3>
+                    <p class="faq-answer">Arjun co-authored "Small Language Models for Industrial Security: Log Analysis and Incident Response in Production Environments", presented at ICAIEI 2026 on 22 February 2026. A fine-tuned Qwen2.5-1.5B model reached 96.6% accuracy on UNSW-NB15 with 75 ms average latency.</p>
+                </div>
+                <div class="faq-item">
+                    <h3 class="faq-question">Which cloud platforms and DevOps tools does Arjun use?</h3>
+                    <p class="faq-answer">AWS (ECS, Lambda, API Gateway, CodePipeline), Azure, and Google Cloud (Cloud Run, Cloud SQL). Terraform and CloudFormation for infrastructure as code, Jenkins and GitHub Actions for CI/CD, and Docker and Kubernetes for containers.</p>
+                </div>
+                <div class="faq-item">
+                    <h3 class="faq-question">How can I contact Arjun?</h3>
+                    <p class="faq-answer">Email arjun@mkarjun.com, book a call through Calendly at calendly.com/arjun-mkarjun, or connect on LinkedIn.</p>
                 </div>
             </div>
         </div>

@@ -22,6 +22,10 @@ Personal site: https://mkarjun.com/ · Contact: arjun@mkarjun.com
 - [The Future of Platform Engineering 2025](https://content.mkarjun.com/the-future-of-platform-engineering-2025) (Dec 2024)
 - [Elevate Your Container Game: Development with Finch](https://content.mkarjun.com/elevate-your-container-game-simplifying-container-development-with-finch) (Dec 2023)
 
+## Quick answers
+
+- [Frequently asked questions](https://mkarjun.com/#faq): who Arjun is, AI/ML work, research, tools and contact.
+
 ## Elsewhere
 
 - [LinkedIn](https://www.linkedin.com/in/arjun-manoj-kumar-k)

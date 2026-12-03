@@ -1,10 +1,8 @@
 ---
 import '@fontsource-variable/source-serif-4/wght.css';
 import '@fontsource/ibm-plex-sans/latin-400.css';
-import '@fontsource/ibm-plex-sans/latin-500.css';
 import '@fontsource/ibm-plex-sans/latin-600.css';
 import '@fontsource/ibm-plex-mono/latin-400.css';
-import '@fontsource/ibm-plex-mono/latin-500.css';
 import '../styles/global.css';
 import serifWoff from '@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2?url';
 import sansWoff from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url';
@@ -14,6 +12,7 @@ import { abs } from '../lib/schema';
 
 interface Props {
   title: string;
+  ogTitle?: string;
   description: string;
   ogType?: 'website' | 'article' | 'profile';
   ogImage?: string;
@@ -24,6 +23,7 @@ interface Props {
 
 const {
   title,
+  ogTitle = title,
   description,
   ogType = 'website',
   ogImage = SITE.ogImage,
@@ -34,7 +34,8 @@ const {
 
 const path = Astro.url.pathname;
 const canonical = abs(path === '/404/' || path === '/404.html' ? '/404/' : path);
-const isCurrent = (href: string) => (href.startsWith('/research/') ? path.startsWith('/research/') : path.startsWith(href));
+// aria-current="page" for the page itself, "true" for the section a sub-page belongs to.
+const currentState = (href: string) => (path === href ? 'page' : path.startsWith(href) ? 'true' : undefined);
 const json = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : null;
 ---
 
@@ -63,7 +64,7 @@ const json = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : null;
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:locale" content="en_IN" />
-    <meta property="og:title" content={title} />
+    <meta property="og:title" content={ogTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={abs(ogImage)} />
@@ -71,7 +72,7 @@ const json = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : null;
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={ogImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
+    <meta name="twitter:title" content={ogTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={abs(ogImage)} />
     <meta name="twitter:image:alt" content={ogImageAlt} />
@@ -80,11 +81,18 @@ const json = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : null;
     <link rel="me" href={`mailto:${PERSON.email}`} />
     <slot name="head" />
 
-    <script is:inline>
+    <script is:inline data-cfasync="false">
       (function () {
+        var root = document.documentElement;
+        root.classList.add('js');
         try {
           var t = localStorage.getItem('theme');
-          if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+          if (t === 'light' || t === 'dark') {
+            root.setAttribute('data-theme', t);
+            document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
+              m.setAttribute('content', t === 'dark' ? '#121417' : '#fbfaf7');
+            });
+          }
         } catch (e) {}
       })();
     </script>
@@ -104,15 +112,17 @@ const json = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : null;
             {
               NAV.map((n) => (
                 <li>
-                  <a href={n.href} aria-current={isCurrent(n.href) ? 'page' : undefined}>
+                  <a href={n.href} aria-current={currentState(n.href)}>
                     {n.label}
                   </a>
                 </li>
               ))
             }
           </ul>
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme">
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor" /></svg>
+          </button>
         </nav>
-        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch colour theme">theme</button>
       </div>
     </header>
 
@@ -146,13 +156,16 @@ const json = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : null;
         }
         function label() {
           var dark = isDark();
-          btn.textContent = dark ? 'light' : 'dark';
           btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+          btn.setAttribute('title', dark ? 'Light theme' : 'Dark theme');
         }
         label();
         btn.addEventListener('click', function () {
           var next = isDark() ? 'light' : 'dark';
           root.setAttribute('data-theme', next);
+          document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
+            m.setAttribute('content', next === 'dark' ? '#121417' : '#fbfaf7');
+          });
           try { localStorage.setItem('theme', next); } catch (e) {}
           label();
         });

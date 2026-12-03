@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Section from '../../components/Section.astro';
 import PaperCard from '../../components/PaperCard.astro';
 import { PERSON, PAPER } from '../../data/profile';
-import { graph, webPageNode, breadcrumbNode, ID } from '../../lib/schema';
+import { graph, webPageNode, breadcrumbNode, abs, ID } from '../../lib/schema';
 
 const title = 'Research | Arjun Manoj Kumar: small language models and MLOps';
 const description = 'Applied research by Arjun Manoj Kumar on running AI under production constraints, including an ICAIEI 2026 paper on small language models for security log analysis.';
@@ -13,7 +13,18 @@ const jsonLd = graph(
     path: '/research/',
     name: title,
     description,
-    extra: { mainEntity: { '@type': 'ItemList', itemListElement: [{ '@type': 'ListItem', position: 1, item: { '@id': ID.paper } }] } },
+    extra: {
+      mainEntity: {
+        '@type': 'ItemList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            item: { '@type': 'ScholarlyArticle', '@id': ID.paper, name: PAPER.title, url: abs(PAPER.path), author: { '@id': ID.person }, datePublished: PAPER.date },
+          },
+        ],
+      },
+    },
   }),
   breadcrumbNode([
     { name: 'Home', path: '/' },
@@ -39,12 +50,11 @@ const jsonLd = graph(
       </Section>
 
       <Section n="02" title="Interests" id="interests">
-        <p>Questions I want to work on, in a research role or alongside DevOps work:</p>
+        <p>Areas I want to work on, in a research role or alongside DevOps work:</p>
         <ul>
           <li><strong>Small language models in production.</strong> How much accuracy a compact model keeps on a narrow task, and what it saves in memory, latency and cost.</li>
           <li><strong>Language models for operations.</strong> Log analysis, incident triage and the other repetitive parts of running systems.</li>
           <li><strong>MLOps on modest hardware.</strong> Fine-tuning, evaluating and serving models within tight compute budgets.</li>
-          <li><strong>Quantum computing.</strong> I'm learning the fundamentals. No research claims here yet.</li>
         </ul>
       </Section>
 

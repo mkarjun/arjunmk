@@ -11,11 +11,12 @@ export const SITE = {
   ogImage: '/og-image.png',
 };
 
-const CAREER_START = { year: 2020, month: 8 }; // MegArcus, Aug 2020
+// Years of professional experience, shown as "6+". Set by hand: the career started in Aug 2020 with a
+// five-month gap in 2022, so a computed figure would overstate it. Next change: 7 from Dec 2027.
+const YEARS_OF_EXPERIENCE = 6;
 
-export function yearsOfExperience(now = new Date()): number {
-  const months = (now.getFullYear() - CAREER_START.year) * 12 + (now.getMonth() + 1 - CAREER_START.month);
-  return Math.floor(months / 12);
+export function yearsOfExperience(): number {
+  return YEARS_OF_EXPERIENCE;
 }
 
 export const PERSON = {
@@ -23,6 +24,7 @@ export const PERSON = {
   alternateName: ['Arjun MK', 'mkarjun'],
   jobTitle: 'DevOps Engineer',
   employer: 'Urolime',
+  employerUrl: 'https://urolime.com/',
   city: 'Kozhikode',
   region: 'Kerala',
   country: 'India',
@@ -131,8 +133,17 @@ export const PAPER = {
   type: 'Conference paper',
   status: 'Presented',
   date: '2026-02-22',
-  // Order as listed on the site; confirm the paper's author order with Arjun.
-  authors: ['Arjun Manoj Kumar', 'Ajay Nath S A', 'Dr. Binesh T'],
+  // The author order on the paper is not confirmed yet. Until it is, the site never prints a formal
+  // citation, BibTeX or citation_author tags, and lists the co-authors as "with ...".
+  // Set authorOrderConfirmed to true once the order below matches the paper.
+  authors: [
+    { name: 'Arjun Manoj Kumar', citationName: 'Arjun Manoj Kumar', self: true },
+    { name: 'Ajay Nath S A', citationName: 'Ajay Nath S A' },
+    { name: 'Dr. Binesh T', citationName: 'Binesh T', honorificPrefix: 'Dr.' },
+  ] as { name: string; citationName: string; self?: boolean; honorificPrefix?: string }[],
+  authorOrderConfirmed: false,
+  doi: null as string | null,
+  proceedingsUrl: null as string | null,
   model: 'Qwen2.5-1.5B (fine-tuned)',
   dataset: 'UNSW-NB15',
   results: [
@@ -165,10 +176,10 @@ export const PROJECTS: Project[] = [
     kind: 'AI web app',
     oneLiner: 'Turns any topic into a structured course with curated YouTube videos, difficulty-based lessons, quizzes and badges.',
     body: [
-      'Course Creator takes a topic and builds a learning path from it: lessons ordered by difficulty, curated YouTube videos for each lesson, interactive quizzes and achievement badges.',
+      'Course Creator takes a topic and turns it into a structured course: difficulty-based lessons, curated YouTube videos, interactive quizzes and achievement badges.',
       'Sign-in uses Google OAuth, and video curation uses the YouTube API.',
     ],
-    stack: ['LLM', 'Google OAuth', 'YouTube Data API'],
+    stack: ['AI', 'Google OAuth', 'YouTube Data API'],
     links: [{ label: 'Open Course Creator', url: 'https://coursecreator.mkarjun.com' }],
     featured: true,
   },
@@ -257,7 +268,7 @@ export const ARTICLES: Article[] = [
     title: 'The Future of Platform Engineering 2025',
     url: 'https://content.mkarjun.com/the-future-of-platform-engineering-2025',
     date: '2024-12-20',
-    summary: 'Where platform engineering is heading: internal developer platforms, security and scale.',
+    summary: 'Trends and predictions for platform engineering in 2025 and the years after.',
     tag: 'Platform engineering',
   },
   {
@@ -287,7 +298,7 @@ export function faqs(years: number): Faq[] {
     },
     {
       q: 'What research has Arjun Manoj Kumar published?',
-      a: 'Arjun Manoj Kumar co-authored the conference paper "Small Language Models for Industrial Security: Log Analysis and Incident Response in Production Environments" with Ajay Nath S A and Dr. Binesh T, presented at ICAIEI 2026 on 22 February 2026. A fine-tuned Qwen2.5-1.5B model reached 96.6% accuracy on UNSW-NB15 with 75 ms average latency and a 2.32 GB memory footprint.',
+      a: `Arjun Manoj Kumar co-authored the conference paper "${PAPER.title}" with ${coAuthors()}, presented at ICAIEI 2026 on 22 February 2026. A fine-tuned Qwen2.5-1.5B model reached 96.6% accuracy on UNSW-NB15 with 75 ms average latency and a 2.32 GB memory footprint.`,
     },
     {
       q: 'Which cloud platforms and DevOps tools does Arjun Manoj Kumar use?',
@@ -326,9 +337,40 @@ export function formatDate(d: string): string {
 export const ROUTES: { path: string; title: string; summary: string }[] = [
   { path: '/', title: 'Home', summary: 'Who Arjun Manoj Kumar is, current work, direction, research, selected projects and writing.' },
   { path: '/about/', title: 'About', summary: 'Full bio, background, skills, education and frequently asked questions.' },
-  { path: '/research/', title: 'Research', summary: 'Published research and research interests in MLOps, small language models and AI infrastructure.' },
+  { path: '/research/', title: 'Research', summary: 'A presented conference paper and research interests in MLOps, small language models and AI infrastructure.' },
   { path: '/research/slm-industrial-security/', title: 'Paper: Small Language Models for Industrial Security', summary: 'ICAIEI 2026 conference paper: summary, results, authors and citation.' },
   { path: '/projects/', title: 'Projects', summary: 'Course Creator, a home server lab, the Terraform Starter Guide and hardware projects.' },
   { path: '/writing/', title: 'Writing', summary: 'Articles on LLMs, RAG, platform engineering and containers.' },
   { path: '/resume/', title: 'Resume', summary: 'Experience, education, skills and downloadable resume and CV.' },
 ];
+
+// ---------- Derived phrases, so pages never hand-type facts that live above ----------
+
+const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+
+export const currentRole = () => EXPERIENCE.find((r) => !r.end)!;
+export const role = (id: string) => EXPERIENCE.find((r) => r.id === id)!;
+
+export function formatMonthLong(ym: string): string {
+  const [y, m] = ym.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+}
+
+/** Whole years in a role, as a word ("four"). */
+export function tenureWords(r: Role): string {
+  const [sy, sm] = r.start.split('-').map(Number);
+  const [ey, em] = (r.end ?? r.start).split('-').map(Number);
+  const years = Math.floor(((ey - sy) * 12 + (em - sm) + 1) / 12);
+  return NUMBER_WORDS[years] ?? String(years);
+}
+
+export const year = (ym: string) => ym.slice(0, 4);
+
+/** "Ajay Nath S A and Dr. Binesh T": the co-authors, without implying an author order. */
+export function coAuthors(): string {
+  const names = PAPER.authors.filter((a) => !a.self).map((a) => a.name);
+  return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names.join('');
+}
+
+/** "Arjun Manoj Kumar, with Ajay Nath S A and Dr. Binesh T" */
+export const authorLine = () => `${PERSON.name}, with ${coAuthors()}`;

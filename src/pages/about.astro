@@ -1,14 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
 import Section from '../components/Section.astro';
-import { PERSON, EDUCATION, SKILLS, faqs, yearsOfExperience } from '../data/profile';
-import { graph, webPageNode, breadcrumbNode, personDescription, abs, ID } from '../lib/schema';
+import { PERSON, EDUCATION, SKILLS, faqs, yearsOfExperience, currentRole, role, year, formatMonthLong } from '../data/profile';
+import { graph, webPageNode, breadcrumbNode, abs, ID } from '../lib/schema';
 import { linkify } from '../lib/text';
 
 const years = yearsOfExperience();
 const title = 'About Arjun Manoj Kumar | DevOps Engineer moving into MLOps';
 const description = `Arjun Manoj Kumar (Arjun MK) is a DevOps Engineer at ${PERSON.employer} in Kozhikode, Kerala, with ${years}+ years on AWS, Azure and GCP, moving into MLOps and AI infrastructure.`;
 const qa = faqs(years);
+const now = currentRole();
+const [megarcus, carestack, abilytics] = [role('megarcus'), role('carestack'), role('abilytics')];
 
 const jsonLd = graph(
   webPageNode({ type: 'AboutPage', path: '/about/', name: title, description, extra: { mainEntity: { '@id': ID.person } } }),
@@ -31,7 +33,10 @@ const jsonLd = graph(
     <header class="page-head">
       <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">home</a></li><li aria-current="page">about</li></ol></nav>
       <h1>About Arjun Manoj Kumar</h1>
-      <p class="lede">{PERSON.name} (Arjun MK) is a {personDescription(years)}</p>
+      <p class="lede">
+        I'm a {now.title} at {now.company} in {PERSON.city}, {PERSON.region}, with {years}+ years of cloud and platform work
+        behind me. I'm moving into MLOps, AI infrastructure and applied research.
+      </p>
     </header>
 
     <div class="sheet">
@@ -43,11 +48,12 @@ const jsonLd = graph(
           reads energy, water and gas meters.
         </p>
         <p>
-          I moved into cloud work in 2020 as a System Engineer at MegArcus, building on AWS and Azure. At CareStack I kept a
-          dental practice management platform with 2000+ clients running and automated the steps for decommissioning customer
-          infrastructure. At Abilytics, from 2022 to 2026, I designed and ran infrastructure for clients including Western
-          Union, Nuvineer, Nutanix and Sarto across AWS, Google Cloud and Kubernetes. I joined {PERSON.employer} as a DevOps
-          Engineer in November 2026.
+          I moved into cloud work in {year(megarcus.start)} as a {megarcus.title} at {megarcus.company}, building on AWS and
+          Azure. At {carestack.company}, a dental practice platform with 2000+ clients, I was on 24/7 support for its critical
+          production servers (99% uptime) and led the Account Deletion Tool, which cut infrastructure decommissioning time by
+          15%. At {abilytics.company}, from {year(abilytics.start)} to {year(abilytics.end!)}, I designed and ran infrastructure
+          for clients including Western Union, Nuvineer, Nutanix and Sarto across AWS, Google Cloud and Kubernetes. I joined
+          {now.company} as a {now.title} in {formatMonthLong(now.start)}.
         </p>
         <Fragment slot="notes">
           <figure class="photo">

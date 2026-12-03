@@ -7,25 +7,27 @@ on:
   workflow_dispatch:
   schedule:
     # Weekly rebuild so new Hashnode posts appear on /writing/ without a commit.
+    # GitHub turns schedules off after 60 days without repository activity; re-enable from the Actions tab.
     - cron: '17 3 * * 1'
 
 permissions:
   contents: read
 
-concurrency:
-  group: pages-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   build:
     runs-on: ubuntu-latest
+    concurrency:
+      group: build-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - name: Type-check
+        run: npm run check
       - run: npm run build
       - name: Check links, JSON-LD, FAQ and metadata
         run: npm run check:site
@@ -38,6 +40,10 @@ jobs:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
+    # Never cancel a Pages deploy part-way; queue the next one instead.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     permissions:
       pages: write
       id-token: write

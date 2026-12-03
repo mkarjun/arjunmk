@@ -1,10 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
 import Section from '../components/Section.astro';
-import { PERSON, EXPERIENCE, EDUCATION, SKILLS, PAPER, PROJECTS, yearsOfExperience, formatMonth, formatDate } from '../data/profile';
+import { PERSON, EXPERIENCE, EDUCATION, SKILLS, PAPER, PROJECTS, yearsOfExperience, formatMonth, formatDate, coAuthors } from '../data/profile';
 import { graph, webPageNode, breadcrumbNode, personDescription, ID } from '../lib/schema';
 
 const years = yearsOfExperience();
+const fig = Object.fromEntries(PAPER.results.map((r) => [r.label, r.value]));
 const title = 'Resume | Arjun Manoj Kumar, DevOps Engineer (Cloud, MLOps)';
 const description = `Resume of Arjun Manoj Kumar: ${years}+ years of DevOps on AWS, Azure and GCP at Urolime, Abilytics, CareStack and MegArcus, plus MLOps and an ICAIEI 2026 paper.`;
 const jsonLd = graph(
@@ -52,9 +53,9 @@ const jsonLd = graph(
 
       <Section n="02" title="Research" id="research">
         <p>
-          <strong><a href={PAPER.path}>{PAPER.title}</a></strong>. With Ajay Nath S A and Dr. Binesh T. {PAPER.type},
-          {PAPER.venue}, presented {formatDate(PAPER.date)}. A fine-tuned Qwen2.5-1.5B reached 96.6% accuracy on UNSW-NB15 with
-          75 ms average latency and a 2.32 GB memory footprint.
+          <strong><a href={PAPER.path}>{PAPER.title}</a></strong>. With {coAuthors()}. {PAPER.type}, {PAPER.venue}, presented
+          {formatDate(PAPER.date)}. A fine-tuned Qwen2.5-1.5B reached {fig['Accuracy']} accuracy on UNSW-NB15 with {fig['Average inference latency']} average
+          latency and a {fig['Memory footprint']} memory footprint.
         </p>
       </Section>
 

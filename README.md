@@ -8,11 +8,20 @@ Personal site of Arjun Manoj Kumar, built with [Astro](https://astro.build) and 
 npm ci
 npm run dev          # local server at http://localhost:4321
 npm run build        # static site in dist/
-npm run check:site   # links, anchors, JSON-LD, FAQ match, titles and descriptions
-npm run images       # regenerate og-image.png, og/*.png and icons (needs Playwright)
+npm run check        # type-check (astro check)
+npm run check:site   # links, anchors, canonicals, JSON-LD, FAQ match, social images, no em dashes
+npm run images       # regenerate og-image.png, og/*.png and icons from profile.ts (needs Playwright)
 ```
 
-Pushes to `main` build and deploy through `.github/workflows/deploy.yml`. In the repository settings, Pages must use **Source: GitHub Actions**. A weekly scheduled build picks up new posts from the Hashnode feed.
+Node 22.23.4 or later (see `.nvmrc`).
+
+## Deploying
+
+Pushes to `main` build and deploy through `.github/workflows/deploy.yml`; pull requests only build and check.
+
+**Before the first merge of this Astro version**, switch the repository to Actions deploys: Settings > Pages > Build and deployment > Source = **GitHub Actions**. The old branch deploy stays live until the first Actions deploy finishes. If the switch happens after the merge, Pages would publish the raw repository (README as the home page). After the first deploy, check that the custom domain still reads mkarjun.com and that Enforce HTTPS is on.
+
+A weekly scheduled build picks up new Hashnode posts. GitHub turns scheduled workflows off after 60 days without repository activity; when GitHub emails about it, re-enable the workflow from the Actions tab, or run it by hand (Run workflow) after publishing a post.
 
 ## Where things live
 
@@ -29,8 +38,10 @@ Pushes to `main` build and deploy through `.github/workflows/deploy.yml`. In the
 
 ## Keeping it consistent
 
-- Change facts only in `src/data/profile.ts`. Pages, JSON-LD, the sitemap and llms.txt all read from it.
-- On any content change, update `SITE.lastUpdated` in `profile.ts`.
+- Change facts only in `src/data/profile.ts`. Pages, JSON-LD, the sitemap, llms.txt and the OG images all read from it (run `npm run images` after a change that affects the images).
+- On any content change, update `SITE.lastUpdated` in `profile.ts`. Years of experience is a hand-set number there (next change: 7 from December 2027).
+- The paper's author order is not confirmed yet, so the site shows no formal citation. Once it is, put the authors in paper order in `PAPER.authors` and set `authorOrderConfirmed: true`; when a DOI exists, set `PAPER.doi` to add the Scholar `citation_*` tags.
+- Feed posts newer than the newest entry in `ARTICLES` are added automatically at build time. To give one a reviewed summary, add it to `ARTICLES`.
 - The FAQ text is used for both the visible FAQ and the FAQPage JSON-LD; `check:site` fails if they drift.
 - Articles from an employer's blog link to the employer's copy while it is live, and to the Hashnode mirror after.
 - Role or date changes also need the linked resume and CV PDFs updated.

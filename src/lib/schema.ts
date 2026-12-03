@@ -44,7 +44,7 @@ export function personNode() {
     description: personDescription(),
     email: `mailto:${PERSON.email}`,
     worksFor: current
-      ? { '@type': 'Organization', name: current.company, url: 'https://urolime.com/' }
+      ? { '@type': 'Organization', name: current.company, url: PERSON.employerUrl }
       : undefined,
     address: {
       '@type': 'PostalAddress',

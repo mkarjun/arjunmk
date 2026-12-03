@@ -7,7 +7,7 @@ import { graph, webPageNode, breadcrumbNode, abs, ID } from '../lib/schema';
 const title = 'Projects | Arjun Manoj Kumar';
 const description = 'Projects by Arjun Manoj Kumar: Course Creator (an AI course generator), a self-hosted home server lab, the Terraform Starter Guide, and hardware projects.';
 
-const typeFor = (slug: string) => (slug === 'terraform-starter-guide' ? 'LearningResource' : slug === 'course-creator' ? 'WebApplication' : 'CreativeWork');
+const typeFor = (slug: string) => (slug === 'terraform-starter-guide' ? 'LearningResource' : 'CreativeWork');
 
 const jsonLd = graph(
   webPageNode({
@@ -28,7 +28,6 @@ const jsonLd = graph(
             description: p.oneLiner,
             url: p.links[0]?.url ?? `${abs('/projects/')}#${p.slug}`,
             creator: { '@id': ID.person },
-            ...(p.slug === 'course-creator' ? { applicationCategory: 'EducationalApplication', operatingSystem: 'Web' } : {}),
             ...(p.slug === 'terraform-starter-guide' ? { about: 'Terraform', inLanguage: 'en', learningResourceType: 'Course' } : {}),
           },
         })),

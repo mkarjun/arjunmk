@@ -16,8 +16,8 @@ const headingId = id ? `${id}-title` : undefined;
     <slot />
   </div>
   {Astro.slots.has('notes') && (
-    <aside class="sec-notes" aria-label={`Notes: ${title}`}>
+    <div class="sec-notes">
       <slot name="notes" />
-    </aside>
+    </div>
   )}
 </section>

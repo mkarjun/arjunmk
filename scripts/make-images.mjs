@@ -1,10 +1,16 @@
-// Renders the social preview images and icons with the site's own fonts.
-// Run by hand after a copy change: node scripts/make-images.cjs  (needs Playwright + Chromium)
-const { chromium } = require('playwright');
-const fs = require('fs');
-const path = require('path');
+// Renders the social preview images and icons with the site's own fonts, from the facts in profile.ts.
+// Run by hand after a copy change: npm run images  (needs Playwright with Chromium; Node 22.18+ reads the .ts file)
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { PERSON, PAPER, formatDate, authorLine, yearsOfExperience } from '../src/data/profile.ts';
 
-const root = path.resolve(__dirname, '..');
+// require() so a globally installed Playwright (NODE_PATH) also works.
+const { chromium } = createRequire(import.meta.url)('playwright');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const fig = Object.fromEntries(PAPER.results.map((r) => [r.label, r.value]));
 // Fonts are inlined as data URIs: a page made with setContent can't load file:// fonts.
 const nm = (p) => 'data:font/woff2;base64,' + fs.readFileSync(path.join(root, 'node_modules', p)).toString('base64');
 const fonts = `
@@ -32,14 +38,14 @@ h1{font-family:SrcSerif;font-weight:600;font-size:88px;letter-spacing:-1.5px;lin
 .rows dd{color:#1a1a1a}
 </style></head><body><div class="margin"></div><div class="frame">
 <div class="top"><span><b>~/mkarjun</b> · engineering notebook</span><span>mkarjun.com</span></div>
-<h1>Arjun Manoj Kumar</h1>
-<p class="role">DevOps Engineer, moving into MLOps and AI infrastructure</p>
+<h1>${esc(PERSON.name)}</h1>
+<p class="role">${esc(PERSON.jobTitle)}, moving into MLOps and AI infrastructure</p>
 <dl class="rows">
-<dt>foundation</dt><dd>AWS · Azure · Google Cloud · Terraform · Kubernetes · CI/CD</dd>
+<dt>foundation</dt><dd>${yearsOfExperience()}+ years · AWS · Azure · Google Cloud · Terraform · Kubernetes</dd>
 <dt>now</dt><dd>Fine-tuning small models · RAG · LLM infrastructure</dd>
-<dt>research</dt><dd>ICAIEI 2026 · Small language models for security</dd>
+<dt>research</dt><dd>${esc(PAPER.venue)} · Small language models for security</dd>
 </dl>
-<div class="bottom"><span class="status">Open to MLOps, AI infrastructure and R&amp;D roles</span><span>Kerala, India</span></div>
+<div class="bottom"><span class="status">Open to MLOps, AI infrastructure and R&amp;D roles</span><span>${esc(PERSON.region)}, ${esc(PERSON.country)}</span></div>
 </div></body></html>`;
 
 const paper = `<!doctype html><html><head><style>${fonts}
@@ -51,10 +57,10 @@ h1{font-family:SrcSerif;font-weight:600;font-size:50px;line-height:1.14;letter-s
 .figs span{font-family:Mono;font-size:17px;color:#66645e;text-transform:uppercase;letter-spacing:1px}
 </style></head><body><div class="margin"></div><div class="frame">
 <div class="top"><span><b>~/mkarjun</b> / research</span><span>mkarjun.com</span></div>
-<p class="kicker">CONFERENCE PAPER · ICAIEI 2026 · PRESENTED 22 FEB 2026</p>
-<h1>Small Language Models for Industrial Security: Log Analysis and Incident Response in Production Environments</h1>
-<div class="figs"><div><b>96.6%</b><span>accuracy · UNSW-NB15</span></div><div><b>75 ms</b><span>avg latency</span></div><div><b>2.32 GB</b><span>memory</span></div></div>
-<div class="bottom"><span>Arjun Manoj Kumar · Ajay Nath S A · Dr. Binesh T</span><span>Qwen2.5-1.5B, fine-tuned</span></div>
+<p class="kicker">${esc(`${PAPER.type} · ${PAPER.venue} · ${PAPER.status} ${formatDate(PAPER.date)}`.toUpperCase())}</p>
+<h1>${esc(PAPER.title)}</h1>
+<div class="figs"><div><b>${esc(fig['Accuracy'])}</b><span>accuracy · ${esc(PAPER.dataset)}</span></div><div><b>${esc(fig['Average inference latency'])}</b><span>avg latency</span></div><div><b>${esc(fig['Memory footprint'])}</b><span>memory</span></div></div>
+<div class="bottom"><span>${esc(authorLine())}</span></div>
 </div></body></html>`;
 
 const icon = (size) => `<!doctype html><html><head><style>${fonts}

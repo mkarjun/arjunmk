@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
-import { SITE, PERSON, EXPERIENCE, EDUCATION, SKILLS, PAPER, PROJECTS, faqs, formatMonth, formatDate, yearsOfExperience } from '../data/profile';
-import { getArticles } from '../lib/articles';
+import { SITE, PERSON, EXPERIENCE, EDUCATION, SKILLS, PAPER, PROJECTS, faqs, formatMonth, formatDate, formatMonthLong, yearsOfExperience, authorLine, currentRole } from '../data/profile';
+import { getArticles, lastContentDate } from '../lib/articles';
 import { personDescription } from '../lib/schema';
 
 export const GET: APIRoute = async () => {
@@ -16,13 +16,13 @@ export const GET: APIRoute = async () => {
 
   const body = `# ${PERSON.name}: full profile
 
-Source: ${SITE.url}/ · Last updated: ${SITE.lastUpdated}
+Source: ${SITE.url}/ · Last updated: ${lastContentDate(articles)}
 
 ## Summary
 
 ${PERSON.name} (Arjun MK, handle mkarjun) is a ${personDescription(years)}
 
-- Current role: ${PERSON.jobTitle} at ${PERSON.employer} (since November 2026)
+- Current role: ${currentRole().title} at ${currentRole().company} (since ${formatMonthLong(currentRole().start)})
 - Location: ${PERSON.city} (Calicut), ${PERSON.region}, ${PERSON.country}. Grew up in the UAE.
 - Direction: ${PERSON.direction}
 - Currently learning: ${PERSON.learning} (beginner)
@@ -38,7 +38,7 @@ ${roles}
 
 ### ${PAPER.title}
 ${PAPER.type}, ${PAPER.venueLong} (${PAPER.venue}). Presented ${formatDate(PAPER.date)}.
-Authors: ${PAPER.authors.join(', ')}.
+Authors: ${authorLine()}.
 Page: ${SITE.url}${PAPER.path}
 
 ${PAPER.summary}

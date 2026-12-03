@@ -1,21 +1,40 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Section from '../../components/Section.astro';
-import { PAPER, PERSON, formatDate } from '../../data/profile';
+import { PAPER, PERSON, formatDate, coAuthors, authorLine } from '../../data/profile';
 import { graph, webPageNode, breadcrumbNode, abs, ID } from '../../lib/schema';
 
-const title = `${PAPER.title} (${PAPER.venue})`;
-const description = `${PAPER.venue} paper by Arjun Manoj Kumar, Ajay Nath S A and Dr. Binesh T: a fine-tuned Qwen2.5-1.5B reached 96.6% accuracy on UNSW-NB15 at 75 ms and 2.32 GB.`;
+const shortTitle = 'Small Language Models for Industrial Security';
+const title = `${shortTitle} | ${PERSON.name}`;
+const ogTitle = `${PAPER.title} (${PAPER.venue})`;
+const fig = Object.fromEntries(PAPER.results.map((r) => [r.label, r.value]));
+const description = `${PAPER.venue} paper by ${authorLine()}: a fine-tuned Qwen2.5-1.5B reached ${fig['Accuracy']} accuracy on UNSW-NB15 at ${fig['Average inference latency']} and ${fig['Memory footprint']}.`;
 const pageUrl = abs(PAPER.path);
 
-const plain = `Arjun Manoj Kumar, Ajay Nath S A and Binesh T. 2026. "${PAPER.title}." Paper presented at the ${PAPER.venueLong} (${PAPER.venue}), 22 February 2026.`;
-const bibtex = `@inproceedings{manojkumar2026slm,
-  title     = {${PAPER.title}},
-  author    = {{Arjun Manoj Kumar} and {Ajay Nath S A} and {Binesh T}},
-  booktitle = {${PAPER.venueLong} (${PAPER.venue})},
+// A formal citation is shown only once the author order is confirmed (see PAPER in profile.ts).
+const showCitation = PAPER.authorOrderConfirmed;
+const bib = (s: string) => s.replace(/&/g, '\\&');
+const citeNames = PAPER.authors.map((a) => a.citationName);
+const listNames = (n: string[]) => (n.length > 1 ? `${n.slice(0, -1).join(', ')} and ${n.at(-1)}` : n[0]);
+const where = PAPER.doi
+  ? `${PAPER.venueLong} (${PAPER.venue})`
+  : `Paper presented at the ${PAPER.venueLong} (${PAPER.venue}), 22 February 2026`;
+const plain = `${listNames(citeNames)}. 2026. "${PAPER.title}." ${where}.${PAPER.doi ? ` https://doi.org/${PAPER.doi}` : ''}`;
+const bibtex = PAPER.doi
+  ? `@inproceedings{${PAPER.id},
+  title     = {${bib(PAPER.title)}},
+  author    = {${citeNames.map((n) => `{${n}}`).join(' and ')}},
+  booktitle = {${bib(PAPER.venueLong)} (${PAPER.venue})},
   year      = {2026},
-  month     = feb,
-  url       = {${pageUrl}}
+  doi       = {${PAPER.doi}}
+}`
+  : `@misc{${PAPER.id},
+  title        = {${bib(PAPER.title)}},
+  author       = {${citeNames.map((n) => `{${n}}`).join(' and ')}},
+  howpublished = {Paper presented at the ${bib(PAPER.venueLong)} (${PAPER.venue})},
+  year         = {2026},
+  month        = feb,
+  url          = {${pageUrl}}
 }`;
 
 const jsonLd = graph(
@@ -27,53 +46,50 @@ const jsonLd = graph(
     mainEntityOfPage: { '@id': `${pageUrl}#webpage` },
     headline: PAPER.title,
     name: PAPER.title,
-    author: [
-      { '@id': ID.person },
-      { '@type': 'Person', name: 'Ajay Nath S A' },
-      { '@type': 'Person', name: 'Binesh T', honorificPrefix: 'Dr.' },
-    ],
+    author: PAPER.authors.map((a) =>
+      a.self ? { '@id': ID.person } : { '@type': 'Person', name: a.citationName, ...(a.honorificPrefix ? { honorificPrefix: a.honorificPrefix } : {}) },
+    ),
     datePublished: PAPER.date,
     inLanguage: 'en',
-    abstract: PAPER.summary,
-    description: `Conference paper presented at ${PAPER.venue} (${PAPER.venueLong}) on 22 February 2026.`,
+    description: `Conference paper presented at ${PAPER.venue} (${PAPER.venueLong}) on 22 February 2026. ${PAPER.results.map((r) => `${r.label}: ${r.value}`).join('; ')}.`,
     about: PAPER.topics,
     keywords: [...PAPER.topics, 'Qwen2.5-1.5B', 'UNSW-NB15', 'Fine-tuning'].join(', '),
     image: abs('/og/research-slm.png'),
+    ...(PAPER.doi ? { sameAs: `https://doi.org/${PAPER.doi}` } : {}),
   },
   breadcrumbNode([
     { name: 'Home', path: '/' },
     { name: 'Research', path: '/research/' },
-    { name: 'Small Language Models for Industrial Security', path: PAPER.path },
+    { name: shortTitle, path: PAPER.path },
   ]),
 );
 ---
 
-<Base title={title} description={description} ogType="article" ogImage="/og/research-slm.png" ogImageAlt={`${PAPER.title}, ${PAPER.venue}`} jsonLd={jsonLd}>
-  <Fragment slot="head">
-    <meta name="citation_title" content={PAPER.title} />
-    <meta name="citation_author" content="Arjun Manoj Kumar" />
-    <meta name="citation_author" content="Ajay Nath S A" />
-    <meta name="citation_author" content="Binesh T" />
-    <meta name="citation_publication_date" content="2026/02/22" />
-    <meta name="citation_conference_title" content={`${PAPER.venueLong} (${PAPER.venue})`} />
-    <meta name="citation_language" content="en" />
-    <meta name="citation_abstract_html_url" content={pageUrl} />
-    <meta property="article:published_time" content={PAPER.date} />
-    <meta property="article:author" content={abs('/about/')} />
-  </Fragment>
+<Base title={title} ogTitle={ogTitle} description={description} ogType="article" ogImage="/og/research-slm.png" ogImageAlt={`${PAPER.title}, ${PAPER.venue}`} jsonLd={jsonLd}>
+  {
+    showCitation && PAPER.doi && (
+      <Fragment slot="head">
+        <meta name="citation_title" content={PAPER.title} />
+        {citeNames.map((n) => <meta name="citation_author" content={n} />)}
+        <meta name="citation_publication_date" content="2026/02/22" />
+        <meta name="citation_conference_title" content={`${PAPER.venueLong} (${PAPER.venue})`} />
+        <meta name="citation_doi" content={PAPER.doi} />
+      </Fragment>
+    )
+  }
 
   <div class="wrap">
     <header class="page-head wide">
-      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">home</a></li><li><a href="/research/">research</a></li><li aria-current="page">slm-industrial-security</li></ol></nav>
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">home</a></li><li><a href="/research/">research</a></li><li aria-current="page">paper</li></ol></nav>
       <p class="meta kicker">{PAPER.type} · {PAPER.venue} · {PAPER.status} {formatDate(PAPER.date)}</p>
       <h1>{PAPER.title}</h1>
       <dl class="facts" style="max-width:var(--measure);margin-top:1.5rem">
-        <dt>authors</dt><dd><a href="/about/">Arjun Manoj Kumar</a>, Ajay Nath S A, Dr. Binesh T</dd>
+        <dt>authors</dt><dd><a href="/about/">{PERSON.name}</a>, with {coAuthors()}</dd>
         <dt>venue</dt><dd>{PAPER.venueLong} ({PAPER.venue})</dd>
         <dt>presented</dt><dd>{formatDate(PAPER.date)}</dd>
         <dt>model</dt><dd>{PAPER.model}</dd>
         <dt>dataset</dt><dd>{PAPER.dataset}</dd>
-        <dt>status</dt><dd>Presented. Proceedings link and DOI to follow.</dd>
+        <dt>status</dt><dd>{PAPER.doi ? <a href={`https://doi.org/${PAPER.doi}`}>doi:{PAPER.doi}</a> : 'Presented. No proceedings link or DOI yet.'}</dd>
       </dl>
     </header>
 
@@ -84,8 +100,8 @@ const jsonLd = graph(
           response in industrial production systems, without the infrastructure that large models need.
         </p>
         <p>
-          The headline result: a fine-tuned Qwen2.5-1.5B model reached 96.6% accuracy on the UNSW-NB15 dataset, with 75 ms
-          average inference latency and a 2.32 GB memory footprint.
+          The headline result: a fine-tuned Qwen2.5-1.5B model reached {fig['Accuracy']} accuracy on the UNSW-NB15 dataset,
+          with {fig['Average inference latency']} average inference latency and a {fig['Memory footprint']} memory footprint.
         </p>
       </Section>
 
@@ -106,26 +122,35 @@ const jsonLd = graph(
 
       <Section n="03" title="Why small models" id="why">
         <p>
-          Production logs are often sensitive, and large models are costly to run next to the systems they monitor. A model
-          that needs about 2.3 GB of memory and answers in tens of milliseconds can run on ordinary servers, close to the logs.
-          The results show small models can deliver strong security results within tight resource limits.
+          Production logs are often sensitive, and large models are costly to run next to the systems they monitor. At
+          {' '}{fig['Memory footprint']}, a model like this fits on modest hardware close to the logs. The paper shows that small
+          models can deliver strong security results within tight resource limits.
         </p>
       </Section>
 
-      <Section n="04" title="How to cite" id="cite">
-        <p class="meta" style="margin-bottom:.4rem">Plain text</p>
-        <div class="cite">
-          <pre data-copy-src>{plain}</pre>
-          <button class="copy no-print" type="button" data-copy hidden>copy</button>
-        </div>
-        <p class="meta" style="margin:1.25rem 0 .4rem">BibTeX</p>
-        <div class="cite">
-          <pre data-copy-src>{bibtex}</pre>
-          <button class="copy no-print" type="button" data-copy hidden>copy</button>
-        </div>
-      </Section>
+      {
+        showCitation && (
+          <Section n="04" title="How to cite" id="cite">
+            <div class="cite">
+              <div class="cite-head">
+                <p class="meta">Plain text</p>
+                <button class="copy no-print" type="button" data-copy aria-label="Copy plain-text citation" hidden>copy</button>
+              </div>
+              <pre data-copy-src>{plain}</pre>
+            </div>
+            <div class="cite">
+              <div class="cite-head">
+                <p class="meta">BibTeX</p>
+                <button class="copy no-print" type="button" data-copy aria-label="Copy BibTeX" hidden>copy</button>
+              </div>
+              <pre data-copy-src>{bibtex}</pre>
+            </div>
+            <p class="visually-hidden" role="status" data-copy-status></p>
+          </Section>
+        )
+      }
 
-      <Section n="05" title="Links" id="links">
+      <Section n={showCitation ? '05' : '04'} title="Links" id="links">
         <ul>
           <li><a href={PAPER.announcement} rel="noopener">Paper announcement on LinkedIn</a></li>
           <li><a href="/research/">Research interests</a></li>
@@ -135,19 +160,30 @@ const jsonLd = graph(
     </div>
   </div>
 
-  <script is:inline>
-    (function () {
-      if (!navigator.clipboard) return;
-      document.querySelectorAll('[data-copy]').forEach(function (btn) {
-        btn.hidden = false;
-        btn.addEventListener('click', function () {
-          var pre = btn.parentElement.querySelector('[data-copy-src]');
-          navigator.clipboard.writeText(pre.textContent).then(function () {
-            btn.textContent = 'copied';
-            setTimeout(function () { btn.textContent = 'copy'; }, 1600);
+  {
+    showCitation && (
+      <script is:inline>
+        (function () {
+          if (!navigator.clipboard) return;
+          var status = document.querySelector('[data-copy-status]');
+          document.querySelectorAll('[data-copy]').forEach(function (btn) {
+            btn.hidden = false;
+            btn.addEventListener('click', function () {
+              var pre = btn.closest('.cite').querySelector('[data-copy-src]');
+              navigator.clipboard.writeText(pre.textContent).then(
+                function () {
+                  btn.textContent = 'copied';
+                  status.textContent = 'Citation copied';
+                  setTimeout(function () { btn.textContent = 'copy'; status.textContent = ''; }, 1600);
+                },
+                function () {
+                  status.textContent = 'Copy failed. Select the text and copy it instead.';
+                },
+              );
+            });
           });
-        });
-      });
-    })();
-  </script>
+        })();
+      </script>
+    )
+  }
 </Base>

@@ -1,13 +1,13 @@
 import type { APIRoute } from 'astro';
-import { SITE, PERSON, EXPERIENCE, PAPER, PROJECTS, ROUTES, formatMonth, formatDate, yearsOfExperience } from '../data/profile';
-import { getArticles } from '../lib/articles';
+import { SITE, PERSON, EXPERIENCE, PAPER, PROJECTS, ROUTES, formatMonth, formatDate, yearsOfExperience, authorLine } from '../data/profile';
+import { getArticles, lastContentDate } from '../lib/articles';
 import { personDescription } from '../lib/schema';
 
 export const GET: APIRoute = async () => {
   const years = yearsOfExperience();
   const articles = await getArticles();
   const roles = EXPERIENCE.map(
-    (r) => `- ${r.title} at ${r.company}${r.location ? `, ${r.location}` : ''} (${formatMonth(r.start)} to ${r.end ? formatMonth(r.end) : 'present'})`,
+    (r) => `- [${r.title} at ${r.company}](${SITE.url}/resume/#experience): ${r.location ? `${r.location}, ` : ''}${formatMonth(r.start)} to ${r.end ? formatMonth(r.end) : 'present'}.`,
   ).join('\n');
 
   const body = `# ${PERSON.name}
@@ -16,7 +16,7 @@ export const GET: APIRoute = async () => {
 
 Personal site: ${SITE.url}/ · Email: ${PERSON.email} · Book a call: ${PERSON.calendly} · Open to opportunities in ${PERSON.direction}.
 
-Last updated: ${SITE.lastUpdated}
+Last updated: ${lastContentDate(articles)}
 
 ## Pages
 
@@ -29,7 +29,7 @@ ${roles}
 
 ## Research
 
-- [${PAPER.title}](${SITE.url}${PAPER.path}): ${PAPER.type.toLowerCase()} with Ajay Nath S A and Dr. Binesh T, presented at ${PAPER.venue} on ${formatDate(PAPER.date)}. ${PAPER.summary}
+- [${PAPER.title}](${SITE.url}${PAPER.path}): ${PAPER.type.toLowerCase()} by ${authorLine()}, presented at ${PAPER.venue} on ${formatDate(PAPER.date)}. ${PAPER.summary}
 
 ## Projects
 
@@ -37,7 +37,7 @@ ${PROJECTS.map((p) => `- [${p.name}](${p.links[0]?.url ?? `${SITE.url}/projects/
 
 ## Writing
 
-${articles.map((a) => `- [${a.title}](${a.url}) (${formatDate(a.date)}${a.publisher ? `, ${a.publisher}` : ''}): ${a.summary}`).join('\n')}
+${articles.map((a) => `- [${a.title}](${a.url}): ${formatDate(a.date)}${a.publisher ? `, published by ${a.publisher}` : ''}. ${a.summary}`).join('\n')}
 
 ## Profiles
 

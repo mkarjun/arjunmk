@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Section from '../components/Section.astro';
 import { formatDate } from '../data/profile';
-import { getArticles } from '../lib/articles';
+import { getArticles, lastContentDate } from '../lib/articles';
 import { graph, webPageNode, breadcrumbNode, ID } from '../lib/schema';
 
 const articles = await getArticles();
@@ -16,6 +16,7 @@ const jsonLd = graph(
     name: title,
     description,
     extra: {
+      dateModified: lastContentDate(articles),
       mainEntity: {
         '@type': 'ItemList',
         itemListElement: articles.map((a, i) => ({

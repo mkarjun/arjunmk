@@ -7,7 +7,7 @@ Personal site: https://mkarjun.com/ · Contact: arjun@mkarjun.com
 ## Profile
 
 - [About and skills](https://mkarjun.com/#about): B.Tech in Electronics & Communication (Model Engineering College, Kochi) and a 3-year Diploma in Mechatronics (NTTF).
-- [Work experience](https://mkarjun.com/#experience): DevOps Engineer at Abilytics, Kochi (from July 2022; client work for Western Union, Nuvineer, Nutanix and Sarto); DevOps Engineer at CareStack (Apr 2021 to Jan 2022; cut infrastructure decommissioning time by 15%); System Engineer at MegArcus (Aug 2020 to Apr 2021).
+- [Work experience](https://mkarjun.com/#experience): DevOps Engineer at Urolime (since Nov 2026); DevOps Engineer at Abilytics, Kochi (Jul 2022 to Oct 2026; client work for Western Union, Nuvineer, Nutanix and Sarto); DevOps Engineer at CareStack (Apr 2021 to Jan 2022; cut infrastructure decommissioning time by 15%); System Engineer at MegArcus (Aug 2020 to Apr 2021).
 - [Projects](https://mkarjun.com/#projects): Course Creator (AI course generator), a self-hosted home server lab, a Terraform starter guide, an IoT smart metering system and an assistive robot.
 
 ## Publications

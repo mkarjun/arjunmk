@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PERSON, PAPER, formatDate, authorLine, yearsOfExperience } from '../src/data/profile.ts';
+import { PERSON, PAPER, formatDate, coAuthors, yearsOfExperience } from '../src/data/profile.ts';
 
 // require() so a globally installed Playwright (NODE_PATH) also works.
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -42,7 +42,7 @@ h1{font-family:SrcSerif;font-weight:600;font-size:88px;letter-spacing:-1.5px;lin
 <p class="role">${esc(PERSON.jobTitle)}, moving into MLOps and AI infrastructure</p>
 <dl class="rows">
 <dt>foundation</dt><dd>${yearsOfExperience()}+ years · AWS · Azure · Google Cloud · Terraform · Kubernetes</dd>
-<dt>now</dt><dd>Fine-tuning small models · RAG · LLM infrastructure</dd>
+<dt>now</dt><dd>Small language models · RAG · Bedrock · Ollama</dd>
 <dt>research</dt><dd>${esc(PAPER.venue)} · Small language models for security</dd>
 </dl>
 <div class="bottom"><span class="status">Open to MLOps, AI infrastructure and R&amp;D roles</span><span>${esc(PERSON.region)}, ${esc(PERSON.country)}</span></div>
@@ -60,7 +60,7 @@ h1{font-family:SrcSerif;font-weight:600;font-size:50px;line-height:1.14;letter-s
 <p class="kicker">${esc(`${PAPER.type} · ${PAPER.venue} · ${PAPER.status} ${formatDate(PAPER.date)}`.toUpperCase())}</p>
 <h1>${esc(PAPER.title)}</h1>
 <div class="figs"><div><b>${esc(fig['Accuracy'])}</b><span>accuracy · ${esc(PAPER.dataset)}</span></div><div><b>${esc(fig['Average inference latency'])}</b><span>avg latency</span></div><div><b>${esc(fig['Memory footprint'])}</b><span>memory</span></div></div>
-<div class="bottom"><span>${esc(authorLine())}</span></div>
+<div class="bottom"><span>Co-authored with ${esc(coAuthors())}</span></div>
 </div></body></html>`;
 
 const icon = (size) => `<!doctype html><html><head><style>${fonts}

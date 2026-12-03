@@ -1,13 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
 import Section from '../components/Section.astro';
-import { PERSON, EXPERIENCE, EDUCATION, SKILLS, PAPER, PROJECTS, yearsOfExperience, formatMonth, formatDate, coAuthors } from '../data/profile';
+import { PERSON, EXPERIENCE, EDUCATION, SKILLS, PAPER, PROJECTS, yearsOfExperience, formatMonth, formatDate, coAuthors, listAnd } from '../data/profile';
 import { graph, webPageNode, breadcrumbNode, personDescription, ID } from '../lib/schema';
 
 const years = yearsOfExperience();
 const fig = Object.fromEntries(PAPER.results.map((r) => [r.label, r.value]));
 const title = 'Resume | Arjun Manoj Kumar, DevOps Engineer (Cloud, MLOps)';
-const description = `Resume of Arjun Manoj Kumar: ${years}+ years of DevOps on AWS, Azure and GCP at Urolime, Abilytics, CareStack and MegArcus, plus MLOps and an ICAIEI 2026 paper.`;
+const description = `Resume of Arjun Manoj Kumar: ${years}+ years of DevOps on AWS, Azure and GCP at ${listAnd(EXPERIENCE.map((r) => r.company))}, plus MLOps and an ${PAPER.venue} paper.`;
+const contacts = [`${PERSON.city}, ${PERSON.region}, ${PERSON.country}`, PERSON.email, 'mkarjun.com', ...PERSON.profiles.filter((p) => p.label !== 'Blog').map((p) => p.url.replace(/^https:\/\/(www\.)?/, ''))];
 const jsonLd = graph(
   webPageNode({ path: '/resume/', name: title, description, extra: { mainEntity: { '@id': ID.person } } }),
   breadcrumbNode([
@@ -23,7 +24,7 @@ const jsonLd = graph(
       <nav class="crumbs no-print" aria-label="Breadcrumb"><ol><li><a href="/">home</a></li><li aria-current="page">resume</li></ol></nav>
       <h1>Arjun Manoj Kumar</h1>
       <p class="lede" style="margin-bottom:.6rem">{personDescription(years)}</p>
-      <p class="meta">{PERSON.city}, {PERSON.region}, {PERSON.country} · {PERSON.email} · mkarjun.com · linkedin.com/in/arjun-manoj-kumar-k</p>
+      <p class="meta" style="max-width:var(--measure)">{contacts.join(' · ')}</p>
       <div class="actions no-print">
         <a class="btn" href={PERSON.resumeUrl} rel="noopener">Resume (PDF)</a>
         <a class="btn ghost" href={PERSON.cvUrl} rel="noopener">Full CV (PDF)</a>
@@ -54,7 +55,7 @@ const jsonLd = graph(
       <Section n="02" title="Research" id="research">
         <p>
           <strong><a href={PAPER.path}>{PAPER.title}</a></strong>. With {coAuthors()}. {PAPER.type}, {PAPER.venue}, presented
-          {formatDate(PAPER.date)}. A fine-tuned Qwen2.5-1.5B reached {fig['Accuracy']} accuracy on UNSW-NB15 with {fig['Average inference latency']} average
+          {formatDate(PAPER.date)}. A fine-tuned <span class="nobr">{PAPER.model.replace(' (fine-tuned)', '')}</span> model reached {fig['Accuracy']} accuracy on UNSW-NB15 with {fig['Average inference latency']} average
           latency and a {fig['Memory footprint']} memory footprint.
         </p>
       </Section>

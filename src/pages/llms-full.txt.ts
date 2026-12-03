@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { SITE, PERSON, EXPERIENCE, EDUCATION, SKILLS, PAPER, PROJECTS, faqs, formatMonth, formatDate, formatMonthLong, yearsOfExperience, authorLine, currentRole } from '../data/profile';
+import { SITE, PERSON, EXPERIENCE, EDUCATION, SKILLS, PAPER, PROJECTS, faqs, formatMonth, formatDate, formatMonthLong, yearsOfExperience, coAuthoredBy, paperStatus, currentRole } from '../data/profile';
 import { getArticles, lastContentDate } from '../lib/articles';
 import { personDescription } from '../lib/schema';
 
@@ -38,7 +38,8 @@ ${roles}
 
 ### ${PAPER.title}
 ${PAPER.type}, ${PAPER.venueLong} (${PAPER.venue}). Presented ${formatDate(PAPER.date)}.
-Authors: ${authorLine()}.
+Co-authorship: ${coAuthoredBy().replace(/^co/, 'Co')}. The author order is not given here; cite from the proceedings once published.
+Status: ${paperStatus().text}${paperStatus().url ? ` ${paperStatus().url}` : ''}
 Page: ${SITE.url}${PAPER.path}
 
 ${PAPER.summary}

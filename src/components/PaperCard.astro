@@ -8,7 +8,7 @@ const { headingLevel: H = 'h3', showLink = true } = Astro.props;
   <p class="meta" style="margin:0">{PAPER.type} · {PAPER.venue} · {PAPER.status} {formatDate(PAPER.date)}</p>
   <H><a href={PAPER.path}>{PAPER.title}</a></H>
   <p style="margin:0;color:var(--ink-2);font-size:.97rem">
-    A fine-tuned {PAPER.model.replace(' (fine-tuned)', '')} model, tested on {PAPER.dataset} for security log analysis and incident response.
+    A fine-tuned <span class="nobr">{PAPER.model.replace(' (fine-tuned)', '')}</span> model, tested on {PAPER.dataset} for security log analysis and incident response.
   </p>
   <dl class="figures">
     {PAPER.results.map((r) => (
@@ -18,5 +18,5 @@ const { headingLevel: H = 'h3', showLink = true } = Astro.props;
       </div>
     ))}
   </dl>
-  <p class="meta" style="margin:0">With {coAuthors()}{showLink && <> · <a href={PAPER.path} class="arrow">Summary and citation </a></>}</p>
+  <p class="meta" style="margin:0">With {coAuthors()}{showLink && <> · <a href={PAPER.path} class="arrow">{PAPER.authorOrderConfirmed ? 'Summary and citation' : 'Summary and results'} </a></>}</p>
 </article>

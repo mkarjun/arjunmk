@@ -19,6 +19,8 @@ interface Props {
   ogImageAlt?: string;
   jsonLd?: unknown;
   noindex?: boolean;
+  /** YYYY-MM-DD shown in the footer; pages that list feed posts pass their own date. */
+  lastUpdated?: string;
 }
 
 const {
@@ -30,6 +32,7 @@ const {
   ogImageAlt = `${PERSON.name}, ${PERSON.jobTitle} moving into MLOps and AI infrastructure`,
   jsonLd,
   noindex = false,
+  lastUpdated = SITE.lastUpdated,
 } = Astro.props;
 
 const path = Astro.url.pathname;
@@ -134,7 +137,7 @@ const json = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : null;
       <div class="wrap">
         <div>
           <p style="margin:0 0 .35rem"><strong>{PERSON.name}</strong> · {PERSON.jobTitle} · {PERSON.city}, {PERSON.region}, {PERSON.country}</p>
-          <p class="meta" style="margin:0">Last updated {formatDate(SITE.lastUpdated)} · <a href="/llms.txt">llms.txt</a> · <a href="https://github.com/mkarjun/arjunmk" rel="noopener">source</a></p>
+          <p class="meta" style="margin:0">Last updated {formatDate(lastUpdated)} · <a href="/llms.txt">llms.txt</a> · <a href="https://github.com/mkarjun/arjunmk" rel="noopener">source</a></p>
         </div>
         <ul class="footer-links" aria-label="Elsewhere">
           <li><a href={`mailto:${PERSON.email}`}>{PERSON.email}</a></li>

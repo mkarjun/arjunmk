@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Section from '../components/Section.astro';
 import PaperCard from '../components/PaperCard.astro';
-import { PERSON, EXPERIENCE, PROJECTS, yearsOfExperience, formatDate, formatMonthLong, currentRole, role, tenureWords, year } from '../data/profile';
+import { PERSON, EXPERIENCE, PROJECTS, EDUCATION, PAPER, yearsOfExperience, formatDate, formatMonthLong, currentRole, role, tenureWords, year, clientList, paperStatus } from '../data/profile';
 import { getArticles, lastContentDate } from '../lib/articles';
 import { graph, webPageNode, ID } from '../lib/schema';
 
@@ -14,6 +14,8 @@ const articles = allArticles.slice(0, 3);
 const featured = PROJECTS.filter((p) => p.featured);
 const now = currentRole();
 const prev = role('abilytics');
+const status = paperStatus();
+const updated = lastContentDate(allArticles);
 
 const jsonLd = graph(
   webPageNode({
@@ -21,12 +23,12 @@ const jsonLd = graph(
     path: '/',
     name: title,
     description,
-    extra: { mainEntity: { '@id': ID.person }, dateModified: lastContentDate(allArticles) },
+    extra: { mainEntity: { '@id': ID.person }, dateModified: updated },
   }),
 );
 ---
 
-<Base title={title} description={description} ogType="profile" jsonLd={jsonLd}>
+<Base title={title} description={description} ogType="profile" jsonLd={jsonLd} lastUpdated={updated}>
   <Fragment slot="head">
     <script is:inline>
       // Old single-page links (v2) pointed at #faq, #speaking and #blog. Send them to their new pages before paint.
@@ -56,8 +58,9 @@ const jsonLd = graph(
         <p class="role">DevOps Engineer at {PERSON.employer}, moving into MLOps and AI&nbsp;infrastructure.</p>
         <p class="lede">
           I've spent {years}+ years building and running production infrastructure on AWS, Azure and Google Cloud with
-          Terraform, Kubernetes and CI/CD. Now I'm applying that to machine learning: fine-tuning small language models,
-          building retrieval pipelines and running open models.
+          Terraform, Kubernetes and CI/CD. I'm now taking that into machine learning. I co-authored an {PAPER.venue} paper on
+          fine-tuning a small language model for security log analysis, and I write about RAG on Databricks and running open
+          models on Amazon Bedrock and Ollama.
         </p>
         <p class="status">Open to MLOps, AI infrastructure and applied R&amp;D roles</p>
         <div class="actions">
@@ -78,16 +81,14 @@ const jsonLd = graph(
     <div class="sheet">
       <Section n="01" title="Now" id="now">
         <p>
-          Since {formatMonthLong(now.start)} I've been a {now.title} at {now.company}. Before that I spent {tenureWords(prev)} years
-          at {prev.company} in {prev.location} on client infrastructure for {prev.highlights.filter((h) => h.client).map((h) => h.client).join(', ').replace(/, ([^,]*)$/, ' and $1')}.
+          Since {formatMonthLong(now.start)} I've been a {now.title} at {now.company}. Before that I spent {tenureWords(prev)}
+          at {prev.company} in {prev.location} on client infrastructure for {clientList(prev)}, and built an AI-based web app
+          there that generates infrastructure architecture.
         </p>
-        <p>
-          Outside work I fine-tune and test small language models, run a home server lab, and I'm learning quantum computing
-          from the basics.
-        </p>
+        <p>Alongside that, I run a home server lab and I'm learning quantum computing from the basics.</p>
         <Fragment slot="notes">
           <p class="note"><span class="meta">based in</span>Kozhikode (Calicut), Kerala, India. Grew up in the UAE.</p>
-          <p class="note"><span class="meta">education</span>B.Tech in Electronics &amp; Communication, Model Engineering College, Kochi. Diploma in Mechatronics, NTTF.</p>
+          <p class="note"><span class="meta">education</span>{EDUCATION.map((e) => `${e.degree}, ${e.school}${e.location ? `, ${e.location}` : ''}.`).join(' ')}</p>
         </Fragment>
       </Section>
 
@@ -106,7 +107,7 @@ const jsonLd = graph(
             <li class="now">
               <span class="tag"><b>Now</b> · building on it</span>
               <h3>MLOps and AI infrastructure</h3>
-              <p>Fine-tuning small models, RAG on Databricks with Vector Search, and running open models on Amazon Bedrock and Ollama.</p>
+              <p>Fine-tuning and evaluating models, retrieval pipelines, and running open models reliably and at a sensible cost.</p>
             </li>
             <li>
               <span class="tag"><b>Direction</b> · where it leads</span>
@@ -121,7 +122,7 @@ const jsonLd = graph(
       <Section n="03" title="Research" id="research">
         <PaperCard />
         <Fragment slot="notes">
-          <p class="note"><span class="meta">status</span>Presented at ICAIEI 2026. No proceedings link or DOI yet.</p>
+          <p class="note"><span class="meta">status</span>{status.url ? <a href={status.url}>{status.text}</a> : status.text}</p>
           <p class="note"><span class="meta">interests</span>Small models in production, LLMs for operations work, and MLOps on modest hardware. <a href="/research/">Research interests</a></p>
         </Fragment>
       </Section>
@@ -145,7 +146,7 @@ const jsonLd = graph(
             <li>
               <span class="when meta">{formatDate(a.date)}</span>
               <div>
-                <h3><a href={a.url} rel="noopener">{a.title}</a></h3>
+                <h3><a href={a.url} rel="noopener">{a.title.replace(/Part (\d)/, 'Part\u00a0$1')}</a></h3>
                 <p>{a.summary}</p>
               </div>
             </li>

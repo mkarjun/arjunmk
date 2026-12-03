@@ -22,7 +22,8 @@ function entities(s: string): string {
   return s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (all, e: string) => {
     if (e[0] === '#') {
       const code = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
-      return Number.isFinite(code) ? String.fromCodePoint(code) : all;
+      const valid = Number.isInteger(code) && code > 0 && code <= 0x10ffff && (code < 0xd800 || code > 0xdfff);
+      return valid ? String.fromCodePoint(code) : all;
     }
     return NAMED[e.toLowerCase()] ?? all;
   });
@@ -65,16 +66,23 @@ async function fromFeed(): Promise<Article[]> {
     }
     const xml = await res.text();
     const items = xml.match(/<item[\s>][\s\S]*?<\/item>/gi) ?? [];
+    // One malformed item drops only that item.
     return items
-      .map((it) => {
-        const pub = new Date(pick(it, 'pubDate'));
-        return {
-          title: toText(pick(it, 'title')),
-          url: toText(pick(it, 'link')).split('?')[0],
-          date: Number.isNaN(pub.getTime()) ? '' : istDate(pub),
-          summary: clip(toText(pick(it, 'description'))),
-          tag: toText(pick(it, 'category')) || 'Article',
-        } satisfies Article;
+      .flatMap((it): Article[] => {
+        try {
+          const pub = new Date(pick(it, 'pubDate'));
+          return [
+            {
+              title: toText(pick(it, 'title')),
+              url: toText(pick(it, 'link')).split('?')[0],
+              date: Number.isNaN(pub.getTime()) ? '' : istDate(pub),
+              summary: clip(toText(pick(it, 'description'))),
+              tag: toText(pick(it, 'category')) || 'Article',
+            },
+          ];
+        } catch {
+          return [];
+        }
       })
       .filter((a) => a.title && a.url.startsWith('https://') && a.date);
   } catch (e) {

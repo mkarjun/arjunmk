@@ -2,11 +2,11 @@
 import Base from '../../layouts/Base.astro';
 import Section from '../../components/Section.astro';
 import PaperCard from '../../components/PaperCard.astro';
-import { PERSON, PAPER } from '../../data/profile';
-import { graph, webPageNode, breadcrumbNode, abs, ID } from '../../lib/schema';
+import { PERSON } from '../../data/profile';
+import { graph, webPageNode, breadcrumbNode, paperNode } from '../../lib/schema';
 
 const title = 'Research | Arjun Manoj Kumar: small language models and MLOps';
-const description = 'Applied research by Arjun Manoj Kumar on running AI under production constraints, including an ICAIEI 2026 paper on small language models for security log analysis.';
+const description = 'An ICAIEI 2026 paper by Arjun Manoj Kumar on small language models for security log analysis, and research interests in small models in production and MLOps.';
 const jsonLd = graph(
   webPageNode({
     type: 'CollectionPage',
@@ -20,7 +20,7 @@ const jsonLd = graph(
           {
             '@type': 'ListItem',
             position: 1,
-            item: { '@type': 'ScholarlyArticle', '@id': ID.paper, name: PAPER.title, url: abs(PAPER.path), author: { '@id': ID.person }, datePublished: PAPER.date },
+            item: paperNode(),
           },
         ],
       },

@@ -261,7 +261,7 @@ export const ARTICLES: Article[] = [
     title: 'DeepSeek Unleashed – Part 1: From Bedrock to Control',
     url: 'https://content.mkarjun.com/deepseek-from-bedrock-to-control',
     date: '2025-04-28',
-    summary: 'Running DeepSeek on Amazon Bedrock: what managed infrastructure gives you and what it costs in control.',
+    summary: 'Running DeepSeek on Amazon Bedrock, where managed infrastructure meets a capable open model.',
     tag: 'LLMs',
   },
   {
@@ -275,7 +275,7 @@ export const ARTICLES: Article[] = [
     title: 'Elevate Your Container Game: Simplifying Container Development with Finch',
     url: 'https://content.mkarjun.com/elevate-your-container-game-simplifying-container-development-with-finch',
     date: '2023-12-29',
-    summary: 'AWS Finch as a lightweight, open-source alternative to Docker Desktop for container development.',
+    summary: 'How AWS Finch simplifies container development as a lightweight, open-source Docker alternative.',
     tag: 'Containers',
   },
 ];
@@ -338,7 +338,7 @@ export const ROUTES: { path: string; title: string; summary: string }[] = [
   { path: '/', title: 'Home', summary: 'Who Arjun Manoj Kumar is, current work, direction, research, selected projects and writing.' },
   { path: '/about/', title: 'About', summary: 'Full bio, background, skills, education and frequently asked questions.' },
   { path: '/research/', title: 'Research', summary: 'A presented conference paper and research interests in MLOps, small language models and AI infrastructure.' },
-  { path: '/research/slm-industrial-security/', title: 'Paper: Small Language Models for Industrial Security', summary: 'ICAIEI 2026 conference paper: summary, results, authors and citation.' },
+  { path: '/research/slm-industrial-security/', title: 'Paper: Small Language Models for Industrial Security', summary: 'ICAIEI 2026 conference paper: summary, results and co-authors.' },
   { path: '/projects/', title: 'Projects', summary: 'Course Creator, a home server lab, the Terraform Starter Guide and hardware projects.' },
   { path: '/writing/', title: 'Writing', summary: 'Articles on LLMs, RAG, platform engineering and containers.' },
   { path: '/resume/', title: 'Resume', summary: 'Experience, education, skills and downloadable resume and CV.' },
@@ -356,21 +356,40 @@ export function formatMonthLong(ym: string): string {
   return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 }
 
-/** Whole years in a role, as a word ("four"). */
-export function tenureWords(r: Role): string {
+/** Time in a role as words ("four years", "one year", "less than a year"); an open role runs to the build date. */
+export function tenureWords(r: Role, now = new Date()): string {
   const [sy, sm] = r.start.split('-').map(Number);
-  const [ey, em] = (r.end ?? r.start).split('-').map(Number);
+  const [ey, em] = r.end ? r.end.split('-').map(Number) : [now.getUTCFullYear(), now.getUTCMonth() + 1];
   const years = Math.floor(((ey - sy) * 12 + (em - sm) + 1) / 12);
-  return NUMBER_WORDS[years] ?? String(years);
+  if (years < 1) return 'less than a year';
+  return `${NUMBER_WORDS[years] ?? String(years)} year${years === 1 ? '' : 's'}`;
+}
+
+/** "22 February 2026" */
+export function formatDateLong(d: string): string {
+  return new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+}
+
+/** "Western Union, Nuvineer, Nutanix and Sarto" */
+export const clientList = (r: Role) => listAnd(r.highlights.filter((h) => h.client).map((h) => h.client!));
+
+export function listAnd(items: string[]): string {
+  return items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items.at(-1)}` : items.join('');
 }
 
 export const year = (ym: string) => ym.slice(0, 4);
 
 /** "Ajay Nath S A and Dr. Binesh T": the co-authors, without implying an author order. */
 export function coAuthors(): string {
-  const names = PAPER.authors.filter((a) => !a.self).map((a) => a.name);
-  return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names.join('');
+  return listAnd(PAPER.authors.filter((a) => !a.self).map((a) => a.name));
 }
 
-/** "Arjun Manoj Kumar, with Ajay Nath S A and Dr. Binesh T" */
-export const authorLine = () => `${PERSON.name}, with ${coAuthors()}`;
+/** "co-authored by Arjun Manoj Kumar with Ajay Nath S A and Dr. Binesh T" (no author order implied) */
+export const coAuthoredBy = () => `co-authored by ${PERSON.name} with ${coAuthors()}`;
+
+/** Publication status of the paper, from the DOI and proceedings fields. */
+export function paperStatus(): { text: string; url?: string } {
+  if (PAPER.doi) return { text: `Published, DOI ${PAPER.doi}`, url: `https://doi.org/${PAPER.doi}` };
+  if (PAPER.proceedingsUrl) return { text: 'Published in the conference proceedings', url: PAPER.proceedingsUrl };
+  return { text: 'Presented. Not yet in published proceedings, and no DOI yet.' };
+}

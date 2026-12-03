@@ -592,6 +592,8 @@ html:not(.js) .theme-toggle {
   text-decoration: none;
   border-radius: 2px;
   min-height: 2.75rem;
+  line-height: inherit;
+  cursor: pointer;
 }
 
 .btn:hover {
@@ -686,6 +688,15 @@ html:not(.js) .theme-toggle {
   margin: 0.25rem 0 0;
   color: var(--ink-2);
   font-size: 0.97rem;
+}
+
+.entries p.meta {
+  font-size: 0.8rem;
+  color: var(--ink-3);
+}
+
+.nobr {
+  white-space: nowrap;
 }
 
 @media (min-width: 40rem) {

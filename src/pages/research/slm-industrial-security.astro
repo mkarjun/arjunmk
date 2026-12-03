@@ -1,14 +1,16 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Section from '../../components/Section.astro';
-import { PAPER, PERSON, formatDate, coAuthors, authorLine } from '../../data/profile';
-import { graph, webPageNode, breadcrumbNode, abs, ID } from '../../lib/schema';
+import { PAPER, PERSON, formatDate, formatDateLong, coAuthors, coAuthoredBy, paperStatus } from '../../data/profile';
+import { graph, webPageNode, breadcrumbNode, paperNode, abs, ID } from '../../lib/schema';
 
 const shortTitle = 'Small Language Models for Industrial Security';
 const title = `${shortTitle} | ${PERSON.name}`;
 const ogTitle = `${PAPER.title} (${PAPER.venue})`;
 const fig = Object.fromEntries(PAPER.results.map((r) => [r.label, r.value]));
-const description = `${PAPER.venue} paper by ${authorLine()}: a fine-tuned Qwen2.5-1.5B reached ${fig['Accuracy']} accuracy on UNSW-NB15 at ${fig['Average inference latency']} and ${fig['Memory footprint']}.`;
+const description = `${PAPER.venue} paper ${coAuthoredBy()}: a fine-tuned Qwen2.5-1.5B reached ${fig['Accuracy']} accuracy on UNSW-NB15.`;
+const status = paperStatus();
+const modelName = PAPER.model.replace(' (fine-tuned)', '');
 const pageUrl = abs(PAPER.path);
 
 // A formal citation is shown only once the author order is confirmed (see PAPER in profile.ts).
@@ -18,7 +20,7 @@ const citeNames = PAPER.authors.map((a) => a.citationName);
 const listNames = (n: string[]) => (n.length > 1 ? `${n.slice(0, -1).join(', ')} and ${n.at(-1)}` : n[0]);
 const where = PAPER.doi
   ? `${PAPER.venueLong} (${PAPER.venue})`
-  : `Paper presented at the ${PAPER.venueLong} (${PAPER.venue}), 22 February 2026`;
+  : `Paper presented at the ${PAPER.venueLong} (${PAPER.venue}), ${formatDateLong(PAPER.date)}`;
 const plain = `${listNames(citeNames)}. 2026. "${PAPER.title}." ${where}.${PAPER.doi ? ` https://doi.org/${PAPER.doi}` : ''}`;
 const bibtex = PAPER.doi
   ? `@inproceedings{${PAPER.id},
@@ -39,24 +41,11 @@ const bibtex = PAPER.doi
 
 const jsonLd = graph(
   webPageNode({ type: 'ItemPage', path: PAPER.path, name: title, description, extra: { mainEntity: { '@id': ID.paper } } }),
-  {
-    '@type': 'ScholarlyArticle',
-    '@id': ID.paper,
-    url: pageUrl,
+  paperNode({
     mainEntityOfPage: { '@id': `${pageUrl}#webpage` },
-    headline: PAPER.title,
-    name: PAPER.title,
-    author: PAPER.authors.map((a) =>
-      a.self ? { '@id': ID.person } : { '@type': 'Person', name: a.citationName, ...(a.honorificPrefix ? { honorificPrefix: a.honorificPrefix } : {}) },
-    ),
-    datePublished: PAPER.date,
-    inLanguage: 'en',
-    description: `Conference paper presented at ${PAPER.venue} (${PAPER.venueLong}) on 22 February 2026. ${PAPER.results.map((r) => `${r.label}: ${r.value}`).join('; ')}.`,
-    about: PAPER.topics,
-    keywords: [...PAPER.topics, 'Qwen2.5-1.5B', 'UNSW-NB15', 'Fine-tuning'].join(', '),
+    keywords: [...PAPER.topics, modelName, PAPER.dataset, 'Fine-tuning'].join(', '),
     image: abs('/og/research-slm.png'),
-    ...(PAPER.doi ? { sameAs: `https://doi.org/${PAPER.doi}` } : {}),
-  },
+  }),
   breadcrumbNode([
     { name: 'Home', path: '/' },
     { name: 'Research', path: '/research/' },
@@ -84,12 +73,12 @@ const jsonLd = graph(
       <p class="meta kicker">{PAPER.type} · {PAPER.venue} · {PAPER.status} {formatDate(PAPER.date)}</p>
       <h1>{PAPER.title}</h1>
       <dl class="facts" style="max-width:var(--measure);margin-top:1.5rem">
-        <dt>authors</dt><dd><a href="/about/">{PERSON.name}</a>, with {coAuthors()}</dd>
+        <dt>co-authored with</dt><dd>{coAuthors()}</dd>
         <dt>venue</dt><dd>{PAPER.venueLong} ({PAPER.venue})</dd>
         <dt>presented</dt><dd>{formatDate(PAPER.date)}</dd>
         <dt>model</dt><dd>{PAPER.model}</dd>
         <dt>dataset</dt><dd>{PAPER.dataset}</dd>
-        <dt>status</dt><dd>{PAPER.doi ? <a href={`https://doi.org/${PAPER.doi}`}>doi:{PAPER.doi}</a> : 'Presented. No proceedings link or DOI yet.'}</dd>
+        <dt>status</dt><dd>{status.url ? <a href={status.url}>{status.text}</a> : status.text}</dd>
       </dl>
     </header>
 
@@ -100,7 +89,7 @@ const jsonLd = graph(
           response in industrial production systems, without the infrastructure that large models need.
         </p>
         <p>
-          The headline result: a fine-tuned Qwen2.5-1.5B model reached {fig['Accuracy']} accuracy on the UNSW-NB15 dataset,
+          The headline result: a fine-tuned <span class="nobr">{modelName}</span> model reached {fig['Accuracy']} accuracy on the UNSW-NB15 dataset,
           with {fig['Average inference latency']} average inference latency and a {fig['Memory footprint']} memory footprint.
         </p>
       </Section>

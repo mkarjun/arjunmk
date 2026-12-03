@@ -42,7 +42,7 @@ const jsonLd = graph(
 );
 ---
 
-<Base title={title} description={description} jsonLd={jsonLd}>
+<Base title={title} description={description} jsonLd={jsonLd} lastUpdated={lastContentDate(articles)}>
   <div class="wrap">
     <header class="page-head">
       <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">home</a></li><li aria-current="page">writing</li></ol></nav>
@@ -60,7 +60,7 @@ const jsonLd = graph(
             <li>
               <span class="when meta"><time datetime={a.date}>{formatDate(a.date)}</time></span>
               <div>
-                <h3><a href={a.url} rel="noopener">{a.title}</a></h3>
+                <h3><a href={a.url} rel="noopener">{a.title.replace(/Part (\d)/, 'Part\u00a0$1')}</a></h3>
                 <p>{a.summary}</p>
                 <p class="meta" style="margin-top:.35rem">{a.tag}{a.publisher ? ` · published by ${a.publisher}` : ''}</p>
               </div>

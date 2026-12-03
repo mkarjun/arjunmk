@@ -1,13 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 import Section from '../components/Section.astro';
-import { PERSON, EDUCATION, SKILLS, faqs, yearsOfExperience, currentRole, role, year, formatMonthLong } from '../data/profile';
+import { PERSON, EDUCATION, SKILLS, PAPER, faqs, yearsOfExperience, currentRole, role, year, formatMonthLong, clientList } from '../data/profile';
 import { graph, webPageNode, breadcrumbNode, abs, ID } from '../lib/schema';
 import { linkify } from '../lib/text';
 
 const years = yearsOfExperience();
 const title = 'About Arjun Manoj Kumar | DevOps Engineer moving into MLOps';
-const description = `Arjun Manoj Kumar (Arjun MK) is a DevOps Engineer at ${PERSON.employer} in Kozhikode, Kerala, with ${years}+ years on AWS, Azure and GCP, moving into MLOps and AI infrastructure.`;
+const description = `Arjun Manoj Kumar (Arjun MK) is a DevOps Engineer at ${PERSON.employer}, based in Kozhikode, Kerala, with ${years}+ years on AWS, Azure and GCP, moving into MLOps and AI infrastructure.`;
 const qa = faqs(years);
 const now = currentRole();
 const [megarcus, carestack, abilytics] = [role('megarcus'), role('carestack'), role('abilytics')];
@@ -34,7 +34,7 @@ const jsonLd = graph(
       <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">home</a></li><li aria-current="page">about</li></ol></nav>
       <h1>About Arjun Manoj Kumar</h1>
       <p class="lede">
-        I'm a {now.title} at {now.company} in {PERSON.city}, {PERSON.region}, with {years}+ years of cloud and platform work
+        I'm a {now.title} at {now.company}, based in {PERSON.city}, {PERSON.region}, with {years}+ years of cloud and platform work
         behind me. I'm moving into MLOps, AI infrastructure and applied research.
       </p>
     </header>
@@ -52,7 +52,7 @@ const jsonLd = graph(
           Azure. At {carestack.company}, a dental practice platform with 2000+ clients, I was on 24/7 support for its critical
           production servers (99% uptime) and led the Account Deletion Tool, which cut infrastructure decommissioning time by
           15%. At {abilytics.company}, from {year(abilytics.start)} to {year(abilytics.end!)}, I designed and ran infrastructure
-          for clients including Western Union, Nuvineer, Nutanix and Sarto across AWS, Google Cloud and Kubernetes. I joined
+          for clients including {clientList(abilytics)} across AWS, Google Cloud and Kubernetes. I joined
           {now.company} as a {now.title} in {formatMonthLong(now.start)}.
         </p>
         <Fragment slot="notes">
@@ -68,11 +68,12 @@ const jsonLd = graph(
 
       <Section n="02" title="What I'm working on" id="now">
         <p>
-          My direction is MLOps, AI infrastructure and applied research. Infrastructure is what I know best, and a lot of what it
-          takes to make a model useful in production is infrastructure work.
+          Infrastructure is what I know best, and a lot of what it takes to make a model useful in production is infrastructure
+          work.
         </p>
         <ul>
-          <li>I co-authored <a href="/research/slm-industrial-security/">a paper at ICAIEI 2026</a> on fine-tuning Qwen2.5-1.5B, a small language model, for security log analysis and incident response.</li>
+          <li>I co-authored <a href={PAPER.path}>a paper at {PAPER.venue}</a> on fine-tuning <span class="nobr">{PAPER.model.replace(' (fine-tuned)', '')}</span>, a small language model, for security log analysis and incident response.</li>
+          <li>At {abilytics.company} I built an AI-based web app that generates infrastructure architecture.</li>
           <li>I've <a href="/writing/">written about</a> rebuilding a sales copilot's RAG pipeline on Databricks with Vector Search, and running DeepSeek on Amazon Bedrock and locally with Ollama.</li>
           <li>I built <a href="/projects/#course-creator">Course Creator</a>, an AI app that turns a topic into a structured course, and I run a <a href="/projects/#home-server-lab">home server lab</a> for self-hosting and experiments.</li>
           <li>I'm learning quantum computing, at a beginner level.</li>

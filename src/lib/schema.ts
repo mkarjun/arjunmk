@@ -1,6 +1,6 @@
 // JSON-LD builders. Every node about Arjun points at one Person @id, so search
 // engines and AI answer engines merge the pages into a single entity.
-import { SITE, PERSON, EXPERIENCE, EDUCATION, PAPER, yearsOfExperience } from '../data/profile';
+import { SITE, PERSON, EXPERIENCE, EDUCATION, PAPER, yearsOfExperience, formatDateLong } from '../data/profile';
 
 export const ID = {
   website: `${SITE.url}/#website`,
@@ -86,6 +86,31 @@ export function personNode() {
       'Incident response',
     ],
     sameAs: PERSON.profiles.map((p) => p.url),
+  };
+}
+
+/** Authors as a JSON-LD array. JSON-LD arrays are unordered, so this states authorship, not order. */
+export function paperAuthors() {
+  return PAPER.authors.map((a) =>
+    a.self ? { '@id': ID.person } : { '@type': 'Person', name: a.citationName, ...(a.honorificPrefix ? { honorificPrefix: a.honorificPrefix } : {}) },
+  );
+}
+
+/** The ScholarlyArticle, shared by the paper page and the research index so they can't drift apart. */
+export function paperNode(extra: Record<string, unknown> = {}) {
+  return {
+    '@type': 'ScholarlyArticle',
+    '@id': ID.paper,
+    url: abs(PAPER.path),
+    headline: PAPER.title,
+    name: PAPER.title,
+    author: paperAuthors(),
+    datePublished: PAPER.date,
+    inLanguage: 'en',
+    description: `Conference paper presented at ${PAPER.venue} (${PAPER.venueLong}) on ${formatDateLong(PAPER.date)}. ${PAPER.results.map((r) => `${r.label}: ${r.value}`).join('; ')}.`,
+    about: PAPER.topics,
+    ...(PAPER.doi ? { sameAs: `https://doi.org/${PAPER.doi}` } : {}),
+    ...extra,
   };
 }
 

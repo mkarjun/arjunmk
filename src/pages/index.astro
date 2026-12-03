@@ -1,0 +1,175 @@
+---
+import Base from '../layouts/Base.astro';
+import Section from '../components/Section.astro';
+import PaperCard from '../components/PaperCard.astro';
+import { PERSON, EXPERIENCE, PROJECTS, yearsOfExperience, formatMonth, formatDate } from '../data/profile';
+import { getArticles } from '../lib/articles';
+import { graph, webPageNode, ID } from '../lib/schema';
+
+const years = yearsOfExperience();
+const title = 'Arjun Manoj Kumar | DevOps Engineer, Cloud & MLOps';
+const description = `Arjun Manoj Kumar is a DevOps Engineer in Kerala, India with ${years}+ years on AWS, Azure, GCP, Terraform and Kubernetes, moving into MLOps and AI infrastructure.`;
+const articles = (await getArticles()).slice(0, 3);
+const featured = PROJECTS.filter((p) => p.featured);
+
+const jsonLd = graph(
+  webPageNode({
+    type: 'ProfilePage',
+    path: '/',
+    name: title,
+    description,
+    extra: { mainEntity: { '@id': ID.person }, dateCreated: '2022-01-01' },
+  }),
+);
+---
+
+<Base title={title} description={description} ogType="profile" jsonLd={jsonLd}>
+  <div class="wrap">
+    <div class="hero">
+      <ol class="hero-index" aria-label="On this page">
+        <li><a href="#now">01 now</a></li>
+        <li><a href="#direction">02 direction</a></li>
+        <li><a href="#research">03 research</a></li>
+        <li><a href="#projects">04 projects</a></li>
+        <li><a href="#writing">05 writing</a></li>
+        <li><a href="#experience">06 experience</a></li>
+        <li><a href="#contact">07 contact</a></li>
+      </ol>
+      <div class="hero-main">
+        <p class="meta" style="margin:0 0 1rem">DevOps · MLOps · AI infrastructure</p>
+        <h1>Arjun Manoj Kumar</h1>
+        <p class="role">DevOps Engineer at {PERSON.employer}, moving into MLOps and AI&nbsp;infrastructure.</p>
+        <p class="lede">
+          I've spent {years}+ years building and running production infrastructure on AWS, Azure and Google Cloud with
+          Terraform, Kubernetes and CI/CD. Now I'm applying that to machine learning: fine-tuning small language models,
+          building retrieval pipelines, and running open models on Amazon Bedrock and locally with Ollama.
+        </p>
+        <p class="status">Open to MLOps, AI infrastructure and applied R&amp;D roles</p>
+        <div class="actions">
+          <a class="btn" href={`mailto:${PERSON.email}`}>Email me</a>
+          <a class="btn ghost" href={PERSON.calendly} rel="noopener">Book a call</a>
+          <a href="/resume/" class="arrow">Resume </a>
+        </div>
+      </div>
+      <figure class="photo">
+        <picture>
+          <source srcset={PERSON.photo.webp} type="image/webp" />
+          <img src={PERSON.photo.jpg} width={PERSON.photo.width} height={PERSON.photo.height} alt="Portrait of Arjun Manoj Kumar" fetchpriority="high" decoding="async" />
+        </picture>
+        <figcaption>{PERSON.city}, {PERSON.region}</figcaption>
+      </figure>
+    </div>
+
+    <div class="sheet">
+      <Section n="01" title="Now" id="now">
+        <p>
+          Since November 2026 I've been a DevOps Engineer at {PERSON.employer}. Before that I spent four years at Abilytics in
+          Kochi on client infrastructure for Western Union, Nuvineer, Nutanix and Sarto.
+        </p>
+        <p>
+          Outside work I fine-tune and test small language models, run a home server lab, and I'm learning quantum computing
+          from the basics.
+        </p>
+        <Fragment slot="notes">
+          <p class="note"><span class="meta">based in</span>Kozhikode (Calicut), Kerala, India. Grew up in the UAE.</p>
+          <p class="note"><span class="meta">education</span>B.Tech in Electronics &amp; Communication, Model Engineering College, Kochi. Diploma in Mechatronics, NTTF.</p>
+        </Fragment>
+      </Section>
+
+      <Section n="02" title="Direction" id="direction">
+        <p>
+          I want to work where machine learning meets production infrastructure: getting models trained, deployed, monitored
+          and paid for with the same discipline as any other production system.
+        </p>
+        <figure class="plate">
+          <ol class="layers">
+            <li>
+              <span class="tag"><b>Foundation</b> · 2020 to now</span>
+              <h3>Cloud and platform engineering</h3>
+              <p>AWS, Azure and Google Cloud. Terraform, Kubernetes, Docker, Jenkins and GitHub Actions. Migrations, uptime and cost work across {years}+ years.</p>
+            </li>
+            <li class="now">
+              <span class="tag"><b>Now</b> · building on it</span>
+              <h3>MLOps and AI infrastructure</h3>
+              <p>Fine-tuning small models, RAG on Databricks with Vector Search, and running open models on Amazon Bedrock and Ollama.</p>
+            </li>
+            <li>
+              <span class="tag"><b>Direction</b> · where it leads</span>
+              <h3>Applied R&amp;D</h3>
+              <p>Research on efficient models for operations work, starting with small language models for security log analysis.</p>
+            </li>
+          </ol>
+          <figcaption><b>Fig. 1.</b> Where the work sits. Each layer builds on the one below it.</figcaption>
+        </figure>
+      </Section>
+
+      <Section n="03" title="Research" id="research">
+        <PaperCard />
+        <Fragment slot="notes">
+          <p class="note"><span class="meta">status</span>Presented at ICAIEI 2026. The proceedings link and DOI will be added here once published.</p>
+          <p class="note"><span class="meta">interests</span>Small models in production, LLMs for operations work, and MLOps on modest hardware. <a href="/research/">More</a></p>
+        </Fragment>
+      </Section>
+
+      <Section n="04" title="Projects" id="projects">
+        <ul class="projects">
+          {featured.map((p) => (
+            <li>
+              <span class="meta">{p.kind}</span>
+              <h3><a href={`/projects/#${p.slug}`}>{p.name}</a></h3>
+              <p>{p.oneLiner}</p>
+            </li>
+          ))}
+        </ul>
+        <p class="more"><a href="/projects/" class="arrow">All projects </a></p>
+      </Section>
+
+      <Section n="05" title="Writing" id="writing">
+        <ul class="entries dated">
+          {articles.map((a) => (
+            <li>
+              <span class="when meta">{formatDate(a.date)}</span>
+              <div>
+                <h3><a href={a.url} rel="noopener">{a.title}</a></h3>
+                <p>{a.summary}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p class="more"><a href="/writing/" class="arrow">All writing </a></p>
+      </Section>
+
+      <Section n="06" title="Experience" id="experience">
+        <ul class="entries dated">
+          {EXPERIENCE.map((r) => (
+            <li>
+              <span class="when meta">{formatMonth(r.start).split(' ')[1]}{r.end ? `–${formatMonth(r.end).split(' ')[1]}` : '–now'}</span>
+              <div>
+                <h3 style="font-family:var(--sans);font-size:1.02rem">{r.title}, {r.company}</h3>
+                <p>{r.highlights[0]?.client ? `Client work for ${r.highlights.filter((h) => h.client).map((h) => h.client).join(', ')}.` : r.summary ?? 'Joined November 2026.'}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p class="more"><a href="/resume/" class="arrow">Full resume </a></p>
+      </Section>
+
+      <Section n="07" title="Contact" id="contact">
+        <p>
+          Email is the quickest way to reach me: <a href={`mailto:${PERSON.email}`}>{PERSON.email}</a>. You can also
+          <a href={PERSON.calendly} rel="noopener">book a call on Calendly</a> or message me on
+          <a href={PERSON.profiles[0].url} rel="me noopener">LinkedIn</a>.
+        </p>
+      </Section>
+    </div>
+  </div>
+
+  <script is:inline>
+    // Old single-page links (v2) pointed at #faq, #speaking and #blog. Send them to their new pages.
+    (function () {
+      var map = { '#faq': '/about/#faq', '#speaking': '/research/slm-industrial-security/', '#blog': '/writing/', '#skills': '/about/#skills', '#education': '/about/#education', '#about': '/about/' };
+      var to = map[location.hash];
+      if (to) location.replace(to);
+    })();
+  </script>
+</Base>

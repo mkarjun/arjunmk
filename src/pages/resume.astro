@@ -1,0 +1,89 @@
+---
+import Base from '../layouts/Base.astro';
+import Section from '../components/Section.astro';
+import { PERSON, EXPERIENCE, EDUCATION, SKILLS, PAPER, PROJECTS, yearsOfExperience, formatMonth, formatDate } from '../data/profile';
+import { graph, webPageNode, breadcrumbNode, personDescription, ID } from '../lib/schema';
+
+const years = yearsOfExperience();
+const title = 'Resume | Arjun Manoj Kumar, DevOps Engineer (Cloud, MLOps)';
+const description = `Resume of Arjun Manoj Kumar: ${years}+ years of DevOps on AWS, Azure and GCP at Urolime, Abilytics, CareStack and MegArcus, plus MLOps and an ICAIEI 2026 paper.`;
+const jsonLd = graph(
+  webPageNode({ path: '/resume/', name: title, description, extra: { mainEntity: { '@id': ID.person } } }),
+  breadcrumbNode([
+    { name: 'Home', path: '/' },
+    { name: 'Resume', path: '/resume/' },
+  ]),
+);
+---
+
+<Base title={title} description={description} ogType="profile" jsonLd={jsonLd}>
+  <div class="wrap">
+    <header class="page-head">
+      <nav class="crumbs no-print" aria-label="Breadcrumb"><ol><li><a href="/">home</a></li><li aria-current="page">resume</li></ol></nav>
+      <h1>Arjun Manoj Kumar</h1>
+      <p class="lede" style="margin-bottom:.6rem">{personDescription(years)}</p>
+      <p class="meta">{PERSON.city}, {PERSON.region}, {PERSON.country} · {PERSON.email} · mkarjun.com · linkedin.com/in/arjun-manoj-kumar-k</p>
+      <div class="actions no-print">
+        <a class="btn" href={PERSON.resumeUrl} rel="noopener">Resume (PDF)</a>
+        <a class="btn ghost" href={PERSON.cvUrl} rel="noopener">Full CV (PDF)</a>
+        <button class="btn ghost" type="button" onclick="window.print()">Print this page</button>
+      </div>
+    </header>
+
+    <div class="sheet">
+      <Section n="01" title="Experience" id="experience">
+        <ol class="timeline">
+          {EXPERIENCE.map((r) => (
+            <li class={r.end ? undefined : 'current'}>
+              <span class="meta">{formatMonth(r.start)} to {r.end ? formatMonth(r.end) : 'now'}{r.location ? ` · ${r.location}` : ''}</span>
+              <h3>{r.title} <span class="at">at {r.company}</span></h3>
+              {r.summary && <p style="margin:0;color:var(--ink-2);font-size:.95rem">{r.summary}</p>}
+              {r.highlights.length > 0 && (
+                <ul>
+                  {r.highlights.map((h) => (
+                    <li>{h.client && <span class="client">{h.client}: </span>}{h.text}</li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ol>
+      </Section>
+
+      <Section n="02" title="Research" id="research">
+        <p>
+          <strong><a href={PAPER.path}>{PAPER.title}</a></strong>. With Ajay Nath S A and Dr. Binesh T. {PAPER.type},
+          {PAPER.venue}, presented {formatDate(PAPER.date)}. A fine-tuned Qwen2.5-1.5B reached 96.6% accuracy on UNSW-NB15 with
+          75 ms average latency and a 2.32 GB memory footprint.
+        </p>
+      </Section>
+
+      <Section n="03" title="Skills" id="skills">
+        <dl class="skills">
+          {SKILLS.map((g) => (
+            <div>
+              <dt>{g.group}</dt>
+              <dd>{g.items.join(', ')}</dd>
+            </div>
+          ))}
+        </dl>
+      </Section>
+
+      <Section n="04" title="Selected projects" id="projects">
+        <ul>
+          {PROJECTS.filter((p) => p.slug !== 'smart-metering' && p.slug !== 'assistive-robot').map((p) => (
+            <li><a href={`/projects/#${p.slug}`}><strong>{p.name}</strong></a>: {p.oneLiner}</li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section n="05" title="Education" id="education">
+        <ul>
+          {EDUCATION.map((e) => (
+            <li><strong>{e.degree}</strong>, {e.school}{e.location ? `, ${e.location}` : ''}</li>
+          ))}
+        </ul>
+      </Section>
+    </div>
+  </div>
+</Base>

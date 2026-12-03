@@ -1,0 +1,72 @@
+---
+import Base from '../layouts/Base.astro';
+import Section from '../components/Section.astro';
+import { formatDate } from '../data/profile';
+import { getArticles } from '../lib/articles';
+import { graph, webPageNode, breadcrumbNode, ID } from '../lib/schema';
+
+const articles = await getArticles();
+const title = 'Writing | Arjun Manoj Kumar on LLMs, RAG and platform engineering';
+const description = 'Articles by Arjun Manoj Kumar on running LLMs with Amazon Bedrock and Ollama, RAG on Databricks, platform engineering and containers.';
+
+const jsonLd = graph(
+  webPageNode({
+    type: 'CollectionPage',
+    path: '/writing/',
+    name: title,
+    description,
+    extra: {
+      mainEntity: {
+        '@type': 'ItemList',
+        itemListElement: articles.map((a, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          item: {
+            '@type': 'BlogPosting',
+            headline: a.title,
+            url: a.url,
+            datePublished: a.date,
+            description: a.summary,
+            author: { '@id': ID.person },
+            ...(a.publisher ? { publisher: { '@type': 'Organization', name: a.publisher } } : {}),
+          },
+        })),
+      },
+    },
+  }),
+  breadcrumbNode([
+    { name: 'Home', path: '/' },
+    { name: 'Writing', path: '/writing/' },
+  ]),
+);
+---
+
+<Base title={title} description={description} jsonLd={jsonLd}>
+  <div class="wrap">
+    <header class="page-head">
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">home</a></li><li aria-current="page">writing</li></ol></nav>
+      <h1>Writing</h1>
+      <p class="lede">
+        Notes from the work: running LLMs, retrieval pipelines, platform engineering and containers. Most posts live on my
+        blog at <a href="https://content.mkarjun.com" rel="me noopener">content.mkarjun.com</a>.
+      </p>
+    </header>
+
+    <div class="sheet">
+      <Section n="01" title="Articles" id="articles">
+        <ul class="entries dated">
+          {articles.map((a) => (
+            <li>
+              <span class="when meta"><time datetime={a.date}>{formatDate(a.date)}</time></span>
+              <div>
+                <h3><a href={a.url} rel="noopener">{a.title}</a></h3>
+                <p>{a.summary}</p>
+                <p class="meta" style="margin-top:.35rem">{a.tag}{a.publisher ? ` · published by ${a.publisher}` : ''}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </Section>
+    </div>
+  </div>
+</Base>

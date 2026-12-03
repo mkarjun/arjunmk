@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <rect width="100" height="100" rx="14" fill="#1a1a1a"/>
+  <text x="50" y="62" font-family="'Source Serif 4', Georgia, 'Times New Roman', serif" font-size="46" font-weight="700" text-anchor="middle" fill="#fbfaf7" letter-spacing="-1">AM</text>
+  <rect x="25" y="72" width="50" height="5.5" fill="#8ea6ff"/>
+</svg>

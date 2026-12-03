@@ -1,14 +1,21 @@
 # Arjun Manoj Kumar
 
-> DevOps Engineer based in Kozhikode, Kerala, India, with 6+ years of experience across AWS, Azure and GCP (Terraform, Kubernetes, Docker, CI/CD), moving into MLOps, AI infrastructure and applied research. Hands-on with LLM fine-tuning, small language models, RAG (Databricks Vector Search) and running LLMs on AWS Bedrock and locally with Ollama. Co-author of a conference paper on small language models for industrial security (ICAIEI 2026).
+> Arjun Manoj Kumar (Arjun MK) is a DevOps Engineer at Urolime, based in Kozhikode, Kerala, India, with 6+ years of experience across AWS, Azure and GCP (Terraform, Kubernetes, Docker, CI/CD), moving into MLOps, AI infrastructure and applied R&D. Co-author of an ICAIEI 2026 conference paper on small language models for security log analysis and incident response.
 
-Personal site: https://mkarjun.com/ · Contact: arjun@mkarjun.com
+Personal site: https://mkarjun.com/ · Contact: arjun@mkarjun.com · Book a call: https://calendly.com/arjun-mkarjun · Open to opportunities in MLOps, AI infrastructure and applied R&D
+
+Last updated: 2026-12-03
 
 ## Profile
 
-- [About and skills](https://mkarjun.com/#about): B.Tech in Electronics & Communication (Model Engineering College, Kochi) and a 3-year Diploma in Mechatronics (NTTF).
-- [Work experience](https://mkarjun.com/#experience): DevOps Engineer at Urolime (since Nov 2026); DevOps Engineer at Abilytics, Kochi (Jul 2022 to Oct 2026; client work for Western Union, Nuvineer, Nutanix and Sarto); DevOps Engineer at CareStack (Apr 2021 to Jan 2022; cut infrastructure decommissioning time by 15%); System Engineer at MegArcus (Aug 2020 to Apr 2021).
-- [Projects](https://mkarjun.com/#projects): Course Creator (AI course generator), a self-hosted home server lab, a Terraform starter guide, an IoT smart metering system and an assistive robot.
+- [About and skills](https://mkarjun.com/#about): B.Tech in Electronics & Communication (Model Engineering College, Kochi) and a 3-year Diploma in Mechatronics (NTTF). Skills: AWS, Azure, Google Cloud, Terraform, CloudFormation, Kubernetes, Docker, Jenkins, GitHub Actions, AWS CodePipeline, LLM fine-tuning, small language models, RAG, Databricks, Amazon Bedrock and Ollama. Currently learning quantum computing.
+- [Work experience](https://mkarjun.com/#experience): DevOps Engineer at Urolime (since Nov 2026); DevOps Engineer at Abilytics, Kochi (Jul 2022 to Oct 2026): AWS infrastructure in Terraform for Western Union, a Google Cloud solution on Cloud Run and Cloud SQL for Nuvineer, Kubernetes clusters and Jenkins CI/CD for Nutanix, AWS CodePipeline and CodeDeploy for Sarto; DevOps Engineer at CareStack, Thiruvananthapuram (Apr 2021 to Jan 2022; cut infrastructure decommissioning time by 15%); System Engineer at MegArcus (Aug 2020 to Apr 2021).
+
+## Projects
+
+- [Course Creator](https://coursecreator.mkarjun.com): AI app that turns any topic into a structured course with videos, lessons and quizzes.
+- [Terraform Starter Guide](https://mkarjun.github.io/TerraformDocs/): open-source 30-day Terraform curriculum for beginners.
+- [Other projects](https://mkarjun.com/#projects): a self-hosted home server lab, an IoT smart metering system and an assistive robot.
 
 ## Publications
 
@@ -16,15 +23,15 @@ Personal site: https://mkarjun.com/ · Contact: arjun@mkarjun.com
 
 ## Articles
 
-- [Rebuilding Our Internal Sales Copilot on Databricks: From RAG to Production](https://abilytics.com/insights/rebuilding-internal-sales-copilot-databricks-rag-production) (Aug 2026)
-- [DeepSeek Unleashed, Part 2: The Core](https://content.mkarjun.com/deepseek-unleashed-part-2-the-core): running DeepSeek locally with Ollama (Apr 2025)
-- [DeepSeek Unleashed, Part 1: From Bedrock to Control](https://content.mkarjun.com/deepseek-from-bedrock-to-control): DeepSeek on AWS Bedrock (Apr 2025)
-- [The Future of Platform Engineering 2025](https://content.mkarjun.com/the-future-of-platform-engineering-2025) (Dec 2024)
-- [Elevate Your Container Game: Development with Finch](https://content.mkarjun.com/elevate-your-container-game-simplifying-container-development-with-finch) (Dec 2023)
+- [Rebuilding Our Internal Sales Copilot on Databricks: From RAG to Production](https://abilytics.com/insights/rebuilding-internal-sales-copilot-databricks-rag-production): Aug 2026
+- [DeepSeek Unleashed – Part 2: The Core](https://content.mkarjun.com/deepseek-unleashed-part-2-the-core): running DeepSeek locally with Ollama (Apr 2025)
+- [DeepSeek Unleashed – Part 1: From Bedrock to Control](https://content.mkarjun.com/deepseek-from-bedrock-to-control): DeepSeek on Amazon Bedrock (Apr 2025)
+- [The Future of Platform Engineering 2025](https://content.mkarjun.com/the-future-of-platform-engineering-2025): Dec 2024
+- [Elevate Your Container Game: Simplifying Container Development with Finch](https://content.mkarjun.com/elevate-your-container-game-simplifying-container-development-with-finch): Dec 2023
 
 ## Quick answers
 
-- [Frequently asked questions](https://mkarjun.com/#faq): who Arjun is, AI/ML work, research, tools and contact.
+- [Frequently asked questions](https://mkarjun.com/#faq): who Arjun Manoj Kumar is, where Arjun works, MLOps and AI infrastructure work, research, cloud and DevOps tools, availability for new opportunities and contact.
 
 ## Elsewhere
 

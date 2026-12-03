@@ -14,4 +14,6 @@ A single static `index.html` with inline CSS and JS; no build step.
 
 When adding an article, also add it to the JSON-LD `#articles` list in `index.html` and to `llms.txt`.
 
+On any content change, set the same date in the ProfilePage `dateModified` (index.html), `<lastmod>` in `sitemap.xml` and `Last updated` in `llms.txt`. Keep each FAQPage JSON-LD answer word-for-word identical to its visible `.faq-answer` (`&amp;` in HTML, `&` in JSON). Role or date changes go into index.html (hero, About, timeline, FAQ, JSON-LD `worksFor` and `description`), llms.txt and the linked resume PDFs together.
+
 © Arjun Manoj Kumar. All rights reserved.

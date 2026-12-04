@@ -1,5 +1,5 @@
 ---
-import { PAPER, formatDate, coAuthors } from '../data/profile';
+import { PAPER, formatDate, coAuthors, isFirstAuthor } from '../data/profile';
 interface Props { headingLevel?: 'h2' | 'h3'; showLink?: boolean }
 const { headingLevel: H = 'h3', showLink = true } = Astro.props;
 ---
@@ -18,5 +18,5 @@ const { headingLevel: H = 'h3', showLink = true } = Astro.props;
       </div>
     ))}
   </dl>
-  <p class="meta" style="margin:0">With {coAuthors()}{showLink && <> · <a href={PAPER.path} class="arrow">{PAPER.authorOrderConfirmed ? 'Summary and citation' : 'Summary and results'} </a></>}</p>
+  <p class="meta" style="margin:0">{isFirstAuthor() ? `First author, with ${coAuthors()}` : `With ${coAuthors()}`}{showLink && <> · <a href={PAPER.path} class="arrow">{PAPER.authorOrderConfirmed ? 'Summary and citation' : 'Summary and results'} </a></>}</p>
 </article>

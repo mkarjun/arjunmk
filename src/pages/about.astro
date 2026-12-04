@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Section from '../components/Section.astro';
-import { PERSON, EDUCATION, SKILLS, PAPER, faqs, yearsOfExperience, currentRole, role, year, formatMonthLong, clientList } from '../data/profile';
+import { PERSON, EDUCATION, SKILLS, PAPER, faqs, yearsOfExperience, currentRole, role, year, formatMonthLong, clientList, isFirstAuthor } from '../data/profile';
 import { graph, webPageNode, breadcrumbNode, abs, ID } from '../lib/schema';
 import { linkify } from '../lib/text';
 
@@ -72,7 +72,7 @@ const jsonLd = graph(
           work.
         </p>
         <ul>
-          <li>I co-authored <a href={PAPER.path}>a paper at {PAPER.venue}</a> on fine-tuning <span class="nobr">{PAPER.model.replace(' (fine-tuned)', '')}</span>, a small language model, for security log analysis and incident response.</li>
+          <li>I {isFirstAuthor() ? 'was first author on' : 'co-authored'} <a href={PAPER.path}>a paper at {PAPER.venue}</a> on fine-tuning <span class="nobr">{PAPER.model.replace(' (fine-tuned)', '')}</span>, a small language model, for security log analysis and incident response.</li>
           <li>At {abilytics.company} I built an AI-based web app that generates infrastructure architecture.</li>
           <li>I've <a href="/writing/">written about</a> rebuilding a sales copilot's RAG pipeline on Databricks with Vector Search, and running DeepSeek on Amazon Bedrock and locally with Ollama.</li>
           <li>I built <a href="/projects/#course-creator">Course Creator</a>, an AI app that turns a topic into a structured course, and I run a <a href="/projects/#home-server-lab">home server lab</a> for self-hosting and experiments.</li>

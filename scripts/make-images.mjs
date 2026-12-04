@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PERSON, PAPER, formatDate, coAuthors, yearsOfExperience } from '../src/data/profile.ts';
+import { PERSON, PAPER, formatDate, coAuthors, authorsInOrder, yearsOfExperience } from '../src/data/profile.ts';
 
 // require() so a globally installed Playwright (NODE_PATH) also works.
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -60,7 +60,7 @@ h1{font-family:SrcSerif;font-weight:600;font-size:50px;line-height:1.14;letter-s
 <p class="kicker">${esc(`${PAPER.type} · ${PAPER.venue} · ${PAPER.status} ${formatDate(PAPER.date)}`.toUpperCase())}</p>
 <h1>${esc(PAPER.title)}</h1>
 <div class="figs"><div><b>${esc(fig['Accuracy'])}</b><span>accuracy · ${esc(PAPER.dataset)}</span></div><div><b>${esc(fig['Average inference latency'])}</b><span>avg latency</span></div><div><b>${esc(fig['Memory footprint'])}</b><span>memory</span></div></div>
-<div class="bottom"><span>Co-authored with ${esc(coAuthors())}</span></div>
+<div class="bottom"><span>${esc(PAPER.authorOrderConfirmed ? authorsInOrder() : `Co-authored with ${coAuthors()}`)}</span></div>
 </div></body></html>`;
 
 const icon = (size) => `<!doctype html><html><head><style>${fonts}

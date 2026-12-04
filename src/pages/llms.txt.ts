@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { SITE, PERSON, EXPERIENCE, PAPER, PROJECTS, ROUTES, formatMonth, formatDate, yearsOfExperience, coAuthoredBy, paperStatus } from '../data/profile';
+import { SITE, PERSON, EXPERIENCE, PAPER, PROJECTS, ROUTES, formatMonth, formatDate, yearsOfExperience, paperByline, paperStatus } from '../data/profile';
 import { getArticles, lastContentDate } from '../lib/articles';
 import { personDescription } from '../lib/schema';
 
@@ -29,7 +29,7 @@ ${roles}
 
 ## Research
 
-- [${PAPER.title}](${SITE.url}${PAPER.path}): ${PAPER.type.toLowerCase()} ${coAuthoredBy()}, presented at ${PAPER.venue} on ${formatDate(PAPER.date)}. Status: ${paperStatus().text} ${PAPER.summary}
+- [${PAPER.title}](${SITE.url}${PAPER.path}): ${PAPER.type.toLowerCase()} ${paperByline()}, presented at ${PAPER.venue} on ${formatDate(PAPER.date)}. Status: ${paperStatus().text} ${PAPER.summary}
 
 ## Projects
 

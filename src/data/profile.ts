@@ -7,7 +7,7 @@ export const SITE = {
   name: 'Arjun Manoj Kumar',
   shortName: 'Arjun MK',
   handle: 'mkarjun',
-  lastUpdated: '2026-12-03',
+  lastUpdated: '2026-12-04',
   ogImage: '/og-image.png',
 };
 
@@ -133,15 +133,14 @@ export const PAPER = {
   type: 'Conference paper',
   status: 'Presented',
   date: '2026-02-22',
-  // The author order on the paper is not confirmed yet. Until it is, the site never prints a formal
-  // citation, BibTeX or citation_author tags, and lists the co-authors as "with ...".
-  // Set authorOrderConfirmed to true once the order below matches the paper.
+  // Authors in paper order. Arjun confirmed this order on 4 Dec 2026 (Arjun first, then Ajay, then Dr. Binesh).
+  // With authorOrderConfirmed false, the site prints no formal citation and lists the co-authors as "with ...".
   authors: [
     { name: 'Arjun Manoj Kumar', citationName: 'Arjun Manoj Kumar', self: true },
     { name: 'Ajay Nath S A', citationName: 'Ajay Nath S A' },
     { name: 'Dr. Binesh T', citationName: 'Binesh T', honorificPrefix: 'Dr.' },
   ] as { name: string; citationName: string; self?: boolean; honorificPrefix?: string }[],
-  authorOrderConfirmed: false,
+  authorOrderConfirmed: true,
   doi: null as string | null,
   proceedingsUrl: null as string | null,
   model: 'Qwen2.5-1.5B (fine-tuned)',
@@ -286,7 +285,7 @@ export function faqs(years: number): Faq[] {
   return [
     {
       q: 'Who is Arjun Manoj Kumar?',
-      a: `Arjun Manoj Kumar (Arjun MK) is a DevOps Engineer at Urolime, based in Kozhikode (Calicut), Kerala, India, with more than ${years} years of experience on AWS, Azure and Google Cloud using Terraform, Kubernetes, Docker and CI/CD. Arjun is moving into MLOps, AI infrastructure and applied R&D, and co-authored an ICAIEI 2026 paper on small language models for security.`,
+      a: `Arjun Manoj Kumar (Arjun MK) is a DevOps Engineer at Urolime, based in Kozhikode (Calicut), Kerala, India, with more than ${years} years of experience on AWS, Azure and Google Cloud using Terraform, Kubernetes, Docker and CI/CD. Arjun is moving into MLOps, AI infrastructure and applied R&D, and ${isFirstAuthor() ? 'is first author of' : 'co-authored'} an ICAIEI 2026 paper on small language models for security.`,
     },
     {
       q: 'Where does Arjun Manoj Kumar work?',
@@ -294,11 +293,11 @@ export function faqs(years: number): Faq[] {
     },
     {
       q: 'What does Arjun Manoj Kumar do in MLOps and AI infrastructure?',
-      a: "Arjun Manoj Kumar is moving from DevOps into MLOps and AI infrastructure. Arjun co-authored an ICAIEI 2026 paper on fine-tuning Qwen2.5-1.5B, a small language model, for security log analysis; has run DeepSeek on Amazon Bedrock and locally with Ollama; and has written about rebuilding an internal sales copilot's RAG pipeline on Databricks with Vector Search. Arjun also built Course Creator, an AI app that turns any topic into a structured course.",
+      a: `Arjun Manoj Kumar is moving from DevOps into MLOps and AI infrastructure. Arjun ${isFirstAuthor() ? 'is first author of' : 'co-authored'} an ICAIEI 2026 paper on fine-tuning Qwen2.5-1.5B, a small language model, for security log analysis; has run DeepSeek on Amazon Bedrock and locally with Ollama; and has written about rebuilding an internal sales copilot's RAG pipeline on Databricks with Vector Search. Arjun also built Course Creator, an AI app that turns any topic into a structured course.`,
     },
     {
       q: 'What research has Arjun Manoj Kumar published?',
-      a: `Arjun Manoj Kumar co-authored the conference paper "${PAPER.title}" with ${coAuthors()}, presented at ICAIEI 2026 on 22 February 2026. A fine-tuned Qwen2.5-1.5B model reached 96.6% accuracy on UNSW-NB15 with 75 ms average latency and a 2.32 GB memory footprint.`,
+      a: `Arjun Manoj Kumar ${isFirstAuthor() ? 'is first author of' : 'co-authored'} the conference paper "${PAPER.title}", written with ${coAuthors()} and presented at ICAIEI 2026 on 22 February 2026. A fine-tuned Qwen2.5-1.5B model reached 96.6% accuracy on UNSW-NB15 with 75 ms average latency and a 2.32 GB memory footprint.`,
     },
     {
       q: 'Which cloud platforms and DevOps tools does Arjun Manoj Kumar use?',
@@ -338,7 +337,7 @@ export const ROUTES: { path: string; title: string; summary: string }[] = [
   { path: '/', title: 'Home', summary: 'Who Arjun Manoj Kumar is, current work, direction, research, selected projects and writing.' },
   { path: '/about/', title: 'About', summary: 'Full bio, background, skills, education and frequently asked questions.' },
   { path: '/research/', title: 'Research', summary: 'A presented conference paper and research interests in MLOps, small language models and AI infrastructure.' },
-  { path: '/research/slm-industrial-security/', title: 'Paper: Small Language Models for Industrial Security', summary: 'ICAIEI 2026 conference paper: summary, results and co-authors.' },
+  { path: '/research/slm-industrial-security/', title: 'Paper: Small Language Models for Industrial Security', summary: `ICAIEI 2026 conference paper: summary, results, authors${PAPER.authorOrderConfirmed ? ' and citation' : ''}.` },
   { path: '/projects/', title: 'Projects', summary: 'Course Creator, a home server lab, the Terraform Starter Guide and hardware projects.' },
   { path: '/writing/', title: 'Writing', summary: 'Articles on LLMs, RAG, platform engineering and containers.' },
   { path: '/resume/', title: 'Resume', summary: 'Experience, education, skills and downloadable resume and CV.' },
@@ -384,8 +383,22 @@ export function coAuthors(): string {
   return listAnd(PAPER.authors.filter((a) => !a.self).map((a) => a.name));
 }
 
-/** "co-authored by Arjun Manoj Kumar with Ajay Nath S A and Dr. Binesh T" (no author order implied) */
-export const coAuthoredBy = () => `co-authored by ${PERSON.name} with ${coAuthors()}`;
+/** True when the confirmed author order puts Arjun first. */
+export function isFirstAuthor(): boolean {
+  return PAPER.authorOrderConfirmed && !!PAPER.authors[0]?.self;
+}
+
+/** "Arjun Manoj Kumar (first author), Ajay Nath S A and Dr. Binesh T", in paper order. Only meaningful once the order is confirmed. */
+export function authorsInOrder(): string {
+  return listAnd(PAPER.authors.map((a, i) => (a.self && i === 0 ? `${a.name} (first author)` : a.name)));
+}
+
+/**
+ * Byline for the paper. Confirmed order: "by Arjun Manoj Kumar (first author), Ajay Nath S A and Dr. Binesh T".
+ * Unconfirmed: "co-authored by Arjun Manoj Kumar with Ajay Nath S A and Dr. Binesh T" (no order implied).
+ */
+export const paperByline = () =>
+  PAPER.authorOrderConfirmed ? `by ${authorsInOrder()}` : `co-authored by ${PERSON.name} with ${coAuthors()}`;
 
 /** Publication status of the paper, from the DOI and proceedings fields. */
 export function paperStatus(): { text: string; url?: string } {

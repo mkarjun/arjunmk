@@ -1,14 +1,14 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Section from '../../components/Section.astro';
-import { PAPER, PERSON, formatDate, formatDateLong, coAuthors, coAuthoredBy, paperStatus } from '../../data/profile';
+import { PAPER, PERSON, formatDate, formatDateLong, coAuthors, authorsInOrder, paperByline, paperStatus } from '../../data/profile';
 import { graph, webPageNode, breadcrumbNode, paperNode, abs, ID } from '../../lib/schema';
 
 const shortTitle = 'Small Language Models for Industrial Security';
 const title = `${shortTitle} | ${PERSON.name}`;
 const ogTitle = `${PAPER.title} (${PAPER.venue})`;
 const fig = Object.fromEntries(PAPER.results.map((r) => [r.label, r.value]));
-const description = `${PAPER.venue} paper ${coAuthoredBy()}: a fine-tuned Qwen2.5-1.5B reached ${fig['Accuracy']} accuracy on UNSW-NB15.`;
+const description = `${PAPER.venue} paper ${paperByline()}: a fine-tuned Qwen2.5-1.5B reached ${fig['Accuracy']} accuracy on UNSW-NB15.`;
 const status = paperStatus();
 const modelName = PAPER.model.replace(' (fine-tuned)', '');
 const pageUrl = abs(PAPER.path);
@@ -73,7 +73,7 @@ const jsonLd = graph(
       <p class="meta kicker">{PAPER.type} · {PAPER.venue} · {PAPER.status} {formatDate(PAPER.date)}</p>
       <h1>{PAPER.title}</h1>
       <dl class="facts" style="max-width:var(--measure);margin-top:1.5rem">
-        <dt>co-authored with</dt><dd>{coAuthors()}</dd>
+        {showCitation ? <><dt>authors</dt><dd>{authorsInOrder()}</dd></> : <><dt>co-authored with</dt><dd>{coAuthors()}</dd></>}
         <dt>venue</dt><dd>{PAPER.venueLong} ({PAPER.venue})</dd>
         <dt>presented</dt><dd>{formatDate(PAPER.date)}</dd>
         <dt>model</dt><dd>{PAPER.model}</dd>

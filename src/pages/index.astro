@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Section from '../components/Section.astro';
 import PaperCard from '../components/PaperCard.astro';
-import { PERSON, EXPERIENCE, PROJECTS, EDUCATION, PAPER, yearsOfExperience, formatDate, formatMonthLong, currentRole, role, tenureWords, year, clientList, paperStatus } from '../data/profile';
+import { PERSON, EXPERIENCE, PROJECTS, EDUCATION, PAPER, yearsOfExperience, formatDate, formatMonthLong, currentRole, role, tenureWords, year, clientList, paperStatus, isFirstAuthor } from '../data/profile';
 import { getArticles, lastContentDate } from '../lib/articles';
 import { graph, webPageNode, ID } from '../lib/schema';
 
@@ -58,7 +58,7 @@ const jsonLd = graph(
         <p class="role">DevOps Engineer at {PERSON.employer}, moving into MLOps and AI&nbsp;infrastructure.</p>
         <p class="lede">
           I've spent {years}+ years building and running production infrastructure on AWS, Azure and Google Cloud with
-          Terraform, Kubernetes and CI/CD. I'm now taking that into machine learning. I co-authored an {PAPER.venue} paper on
+          Terraform, Kubernetes and CI/CD. I'm now taking that into machine learning. I {isFirstAuthor() ? 'was first author on' : 'co-authored'} an {PAPER.venue} paper on
           fine-tuning a small language model for security log analysis, and I write about RAG on Databricks and running open
           models on Amazon Bedrock and Ollama.
         </p>

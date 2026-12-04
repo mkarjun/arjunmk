@@ -1,6 +1,6 @@
 // JSON-LD builders. Every node about Arjun points at one Person @id, so search
 // engines and AI answer engines merge the pages into a single entity.
-import { SITE, PERSON, EXPERIENCE, EDUCATION, PAPER, yearsOfExperience, formatDateLong } from '../data/profile';
+import { SITE, PERSON, EXPERIENCE, EDUCATION, PAPER, yearsOfExperience, formatDateLong, isFirstAuthor } from '../data/profile';
 
 export const ID = {
   website: `${SITE.url}/#website`,
@@ -11,7 +11,7 @@ export const ID = {
 export const abs = (path: string) => (path.startsWith('http') ? path : `${SITE.url}${path}`);
 
 export function personDescription(years = yearsOfExperience()) {
-  return `${PERSON.jobTitle} at ${PERSON.employer}, based in ${PERSON.city}, ${PERSON.region}, ${PERSON.country}, with ${years}+ years on AWS, Azure and Google Cloud (Terraform, Kubernetes, Docker, CI/CD), moving into ${PERSON.direction}. Co-author of an ${PAPER.venue} paper on small language models for security log analysis and incident response.`;
+  return `${PERSON.jobTitle} at ${PERSON.employer}, based in ${PERSON.city}, ${PERSON.region}, ${PERSON.country}, with ${years}+ years on AWS, Azure and Google Cloud (Terraform, Kubernetes, Docker, CI/CD), moving into ${PERSON.direction}. ${isFirstAuthor() ? 'First author' : 'Co-author'} of an ${PAPER.venue} paper on small language models for security log analysis and incident response.`;
 }
 
 export function websiteNode() {

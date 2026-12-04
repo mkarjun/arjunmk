@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Section from '../components/Section.astro';
-import { PERSON, EXPERIENCE, EDUCATION, SKILLS, PAPER, PROJECTS, yearsOfExperience, formatMonth, formatDate, coAuthors, listAnd } from '../data/profile';
+import { PERSON, EXPERIENCE, EDUCATION, SKILLS, PAPER, PROJECTS, yearsOfExperience, formatMonth, formatDate, coAuthors, isFirstAuthor, listAnd } from '../data/profile';
 import { graph, webPageNode, breadcrumbNode, personDescription, ID } from '../lib/schema';
 
 const years = yearsOfExperience();
@@ -54,7 +54,7 @@ const jsonLd = graph(
 
       <Section n="02" title="Research" id="research">
         <p>
-          <strong><a href={PAPER.path}>{PAPER.title}</a></strong>. With {coAuthors()}. {PAPER.type}, {PAPER.venue}, presented
+          <strong><a href={PAPER.path}>{PAPER.title}</a></strong>. {isFirstAuthor() ? 'First author, with' : 'With'} {coAuthors()}. {PAPER.type}, {PAPER.venue}, presented
           {formatDate(PAPER.date)}. A fine-tuned <span class="nobr">{PAPER.model.replace(' (fine-tuned)', '')}</span> model reached {fig['Accuracy']} accuracy on UNSW-NB15 with {fig['Average inference latency']} average
           latency and a {fig['Memory footprint']} memory footprint.
         </p>

@@ -40,7 +40,7 @@ A weekly scheduled build picks up new Hashnode posts. GitHub turns scheduled wor
 
 - Change facts only in `src/data/profile.ts`. Pages, JSON-LD, the sitemap, llms.txt and the OG images all read from it (run `npm run images` after a change that affects the images). The FAQ answers in `faqs()` are written out as sentences, so a role, date or result change also needs them edited by hand.
 - On any content change, update `SITE.lastUpdated` in `profile.ts`. Years of experience is a hand-set number there (next change: 7 from December 2027).
-- The paper's author order is not confirmed yet, so the site shows no formal citation. Once it is, put the authors in paper order in `PAPER.authors` and set `authorOrderConfirmed: true`; when a DOI or proceedings link exists, set `PAPER.doi` or `PAPER.proceedingsUrl`; the status text updates everywhere, and a DOI also adds the Scholar `citation_*` tags.
+- The paper's author order is confirmed (Arjun first, then Ajay Nath S A, then Dr. Binesh T), so the paper page shows "How to cite" and the site says "first author". `PAPER.authors` must stay in paper order. When a DOI or proceedings link exists, set `PAPER.doi` or `PAPER.proceedingsUrl`: the status text updates everywhere, the BibTeX switches to @inproceedings, and a DOI also adds the Scholar `citation_*` tags.
 - Feed posts newer than the newest entry in `ARTICLES` are added automatically at build time. To give one a reviewed summary, add it to `ARTICLES`.
 - The FAQ text is used for both the visible FAQ and the FAQPage JSON-LD; `check:site` fails if they drift.
 - Articles from an employer's blog link to the employer's copy while it is live, and to the Hashnode mirror after.

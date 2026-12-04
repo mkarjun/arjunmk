@@ -1,0 +1,127 @@
+---
+import Base from '../layouts/Base.astro';
+import Section from '../components/Section.astro';
+import { PERSON, EDUCATION, SKILLS, PAPER, faqs, yearsOfExperience, currentRole, role, year, formatMonthLong, clientList, isFirstAuthor } from '../data/profile';
+import { graph, webPageNode, breadcrumbNode, abs, ID } from '../lib/schema';
+import { linkify } from '../lib/text';
+
+const years = yearsOfExperience();
+const title = 'About Arjun Manoj Kumar | DevOps Engineer moving into MLOps';
+const description = `Arjun Manoj Kumar (Arjun MK) is a DevOps Engineer at ${PERSON.employer}, based in Kozhikode, Kerala, with ${years}+ years on AWS, Azure and GCP, moving into MLOps and AI infrastructure.`;
+const qa = faqs(years);
+const now = currentRole();
+const [megarcus, carestack, abilytics] = [role('megarcus'), role('carestack'), role('abilytics')];
+
+const jsonLd = graph(
+  webPageNode({ type: 'AboutPage', path: '/about/', name: title, description, extra: { mainEntity: { '@id': ID.person } } }),
+  {
+    '@type': 'FAQPage',
+    '@id': `${abs('/about/')}#faq`,
+    url: abs('/about/'),
+    isPartOf: { '@id': ID.website },
+    mainEntity: qa.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+  breadcrumbNode([
+    { name: 'Home', path: '/' },
+    { name: 'About', path: '/about/' },
+  ]),
+);
+---
+
+<Base title={title} description={description} ogType="profile" jsonLd={jsonLd}>
+  <div class="wrap">
+    <header class="page-head">
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">home</a></li><li aria-current="page">about</li></ol></nav>
+      <h1>About Arjun Manoj Kumar</h1>
+      <p class="lede">
+        I'm a {now.title} at {now.company}, based in {PERSON.city}, {PERSON.region}, with {years}+ years of cloud and platform work
+        behind me. I'm moving into MLOps, AI infrastructure and applied research.
+      </p>
+    </header>
+
+    <div class="sheet">
+      <Section n="01" title="Background" id="background">
+        <p>
+          I grew up in the UAE and now live in Kozhikode (Calicut), Kerala. I trained in mechatronics at the Nettur Technical
+          Training Foundation, then studied electronics and communication engineering at Model Engineering College, Kochi. My
+          projects from those years were hardware: an assistive robot arm controlled by hand gestures, and an IoT system that
+          reads energy, water and gas meters.
+        </p>
+        <p>
+          I moved into cloud work in {year(megarcus.start)} as a {megarcus.title} at {megarcus.company}, building on AWS and
+          Azure. At {carestack.company}, a dental practice platform with 2000+ clients, I was on 24/7 support for its critical
+          production servers (99% uptime) and led the Account Deletion Tool, which cut infrastructure decommissioning time by
+          15%. At {abilytics.company}, from {year(abilytics.start)} to {year(abilytics.end!)}, I designed and ran infrastructure
+          for clients including {clientList(abilytics)} across AWS, Google Cloud and Kubernetes. I joined
+          {now.company} as a {now.title} in {formatMonthLong(now.start)}.
+        </p>
+        <Fragment slot="notes">
+          <figure class="photo">
+            <picture>
+              <source srcset={PERSON.photo.webp} type="image/webp" />
+              <img src={PERSON.photo.jpg} width={PERSON.photo.width} height={PERSON.photo.height} alt="Portrait of Arjun Manoj Kumar" loading="lazy" decoding="async" />
+            </picture>
+            <figcaption>Arjun Manoj Kumar</figcaption>
+          </figure>
+        </Fragment>
+      </Section>
+
+      <Section n="02" title="What I'm working on" id="now">
+        <p>
+          Infrastructure is what I know best, and a lot of what it takes to make a model useful in production is infrastructure
+          work.
+        </p>
+        <ul>
+          <li>I {isFirstAuthor() ? 'was first author on' : 'co-authored'} <a href={PAPER.path}>a paper at {PAPER.venue}</a> on fine-tuning <span class="nobr">{PAPER.model.replace(' (fine-tuned)', '')}</span>, a small language model, for security log analysis and incident response.</li>
+          <li>At {abilytics.company} I built an AI-based web app that generates infrastructure architecture.</li>
+          <li>I've <a href="/writing/">written about</a> rebuilding a sales copilot's RAG pipeline on Databricks with Vector Search, and running DeepSeek on Amazon Bedrock and locally with Ollama.</li>
+          <li>I built <a href="/projects/#course-creator">Course Creator</a>, an AI app that turns a topic into a structured course, and I run a <a href="/projects/#home-server-lab">home server lab</a> for self-hosting and experiments.</li>
+          <li>I'm learning quantum computing, at a beginner level.</li>
+        </ul>
+      </Section>
+
+      <Section n="03" title="Skills" id="skills">
+        <dl class="skills">
+          {SKILLS.map((g) => (
+            <div>
+              <dt>{g.group}</dt>
+              <dd>{g.items.join(', ')}</dd>
+            </div>
+          ))}
+        </dl>
+      </Section>
+
+      <Section n="04" title="Education" id="education">
+        <ul class="entries">
+          {EDUCATION.map((e) => (
+            <li>
+              <h3 style="font-family:var(--sans);font-size:1.02rem">{e.degree}</h3>
+              <p>{e.school}{e.location ? `, ${e.location}` : ''}</p>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section n="05" title="Frequently asked questions" id="faq">
+        <dl class="faq">
+          {qa.map((f) => (
+            <>
+              <dt>{f.q}</dt>
+              <dd set:html={linkify(f.a)} />
+            </>
+          ))}
+        </dl>
+      </Section>
+
+      <Section n="06" title="Elsewhere" id="elsewhere">
+        <ul class="entries">
+          <li><h3 style="font-family:var(--sans);font-size:1.02rem">Email</h3><p><a href={`mailto:${PERSON.email}`}>{PERSON.email}</a></p></li>
+          <li><h3 style="font-family:var(--sans);font-size:1.02rem">Book a call</h3><p><a href={PERSON.calendly} rel="noopener">{PERSON.calendly.replace('https://', '')}</a></p></li>
+          {PERSON.profiles.map((p) => (
+            <li><h3 style="font-family:var(--sans);font-size:1.02rem">{p.label}</h3><p><a href={p.url} rel="me noopener">{p.url.replace('https://', '').replace('www.', '')}</a></p></li>
+          ))}
+        </ul>
+      </Section>
+    </div>
+  </div>
+</Base>

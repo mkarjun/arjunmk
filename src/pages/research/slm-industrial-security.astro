@@ -1,0 +1,178 @@
+---
+import Base from '../../layouts/Base.astro';
+import Section from '../../components/Section.astro';
+import { PAPER, PERSON, formatDate, formatDateLong, coAuthors, authorsInOrder, paperByline, paperStatus } from '../../data/profile';
+import { graph, webPageNode, breadcrumbNode, paperNode, abs, ID } from '../../lib/schema';
+
+const shortTitle = 'Small Language Models for Industrial Security';
+const title = `${shortTitle} | ${PERSON.name}`;
+const ogTitle = `${PAPER.title} (${PAPER.venue})`;
+const fig = Object.fromEntries(PAPER.results.map((r) => [r.label, r.value]));
+const description = `${PAPER.venue} paper ${paperByline()}: a fine-tuned Qwen2.5-1.5B reached ${fig['Accuracy']} accuracy on UNSW-NB15.`;
+const status = paperStatus();
+const modelName = PAPER.model.replace(' (fine-tuned)', '');
+const pageUrl = abs(PAPER.path);
+
+// A formal citation is shown only once the author order is confirmed (see PAPER in profile.ts).
+const showCitation = PAPER.authorOrderConfirmed;
+const bib = (s: string) => s.replace(/&/g, '\\&');
+const citeNames = PAPER.authors.map((a) => a.citationName);
+const listNames = (n: string[]) => (n.length > 1 ? `${n.slice(0, -1).join(', ')} and ${n.at(-1)}` : n[0]);
+const where = PAPER.doi
+  ? `${PAPER.venueLong} (${PAPER.venue})`
+  : `Paper presented at the ${PAPER.venueLong} (${PAPER.venue}), ${formatDateLong(PAPER.date)}`;
+const plain = `${listNames(citeNames)}. 2026. "${PAPER.title}." ${where}.${PAPER.doi ? ` https://doi.org/${PAPER.doi}` : ''}`;
+const bibtex = PAPER.doi
+  ? `@inproceedings{${PAPER.id},
+  title     = {${bib(PAPER.title)}},
+  author    = {${citeNames.map((n) => `{${n}}`).join(' and ')}},
+  booktitle = {${bib(PAPER.venueLong)} (${PAPER.venue})},
+  year      = {2026},
+  doi       = {${PAPER.doi}}
+}`
+  : `@misc{${PAPER.id},
+  title        = {${bib(PAPER.title)}},
+  author       = {${citeNames.map((n) => `{${n}}`).join(' and ')}},
+  howpublished = {Paper presented at the ${bib(PAPER.venueLong)} (${PAPER.venue})},
+  year         = {2026},
+  month        = feb,
+  url          = {${pageUrl}}
+}`;
+
+const jsonLd = graph(
+  webPageNode({ type: 'ItemPage', path: PAPER.path, name: title, description, extra: { mainEntity: { '@id': ID.paper } } }),
+  paperNode({
+    mainEntityOfPage: { '@id': `${pageUrl}#webpage` },
+    keywords: [...PAPER.topics, modelName, PAPER.dataset, 'Fine-tuning'].join(', '),
+    image: abs('/og/research-slm.png'),
+  }),
+  breadcrumbNode([
+    { name: 'Home', path: '/' },
+    { name: 'Research', path: '/research/' },
+    { name: shortTitle, path: PAPER.path },
+  ]),
+);
+---
+
+<Base title={title} ogTitle={ogTitle} description={description} ogType="article" ogImage="/og/research-slm.png" ogImageAlt={`${PAPER.title}, ${PAPER.venue}`} jsonLd={jsonLd}>
+  {
+    showCitation && PAPER.doi && (
+      <Fragment slot="head">
+        <meta name="citation_title" content={PAPER.title} />
+        {citeNames.map((n) => <meta name="citation_author" content={n} />)}
+        <meta name="citation_publication_date" content="2026/02/22" />
+        <meta name="citation_conference_title" content={`${PAPER.venueLong} (${PAPER.venue})`} />
+        <meta name="citation_doi" content={PAPER.doi} />
+      </Fragment>
+    )
+  }
+
+  <div class="wrap">
+    <header class="page-head wide">
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">home</a></li><li><a href="/research/">research</a></li><li aria-current="page">paper</li></ol></nav>
+      <p class="meta kicker">{PAPER.type} · {PAPER.venue} · {PAPER.status} {formatDate(PAPER.date)}</p>
+      <h1>{PAPER.title}</h1>
+      <dl class="facts" style="max-width:var(--measure);margin-top:1.5rem">
+        {showCitation ? <><dt>authors</dt><dd>{authorsInOrder()}</dd></> : <><dt>co-authored with</dt><dd>{coAuthors()}</dd></>}
+        <dt>venue</dt><dd>{PAPER.venueLong} ({PAPER.venue})</dd>
+        <dt>presented</dt><dd>{formatDate(PAPER.date)}</dd>
+        <dt>model</dt><dd>{PAPER.model}</dd>
+        <dt>dataset</dt><dd>{PAPER.dataset}</dd>
+        <dt>status</dt><dd>{status.url ? <a href={status.url}>{status.text}</a> : status.text}</dd>
+      </dl>
+    </header>
+
+    <div class="sheet">
+      <Section n="01" title="Summary" id="summary">
+        <p>
+          The paper looks at whether compact language models can handle real-time security log analysis and support incident
+          response in industrial production systems, without the infrastructure that large models need.
+        </p>
+        <p>
+          The headline result: a fine-tuned <span class="nobr">{modelName}</span> model reached {fig['Accuracy']} accuracy on the UNSW-NB15 dataset,
+          with {fig['Average inference latency']} average inference latency and a {fig['Memory footprint']} memory footprint.
+        </p>
+      </Section>
+
+      <Section n="02" title="Results" id="results">
+        <dl class="figures">
+          {PAPER.results.map((r) => (
+            <div>
+              <dt>{r.label}</dt>
+              <dd>{r.value}</dd>
+            </div>
+          ))}
+        </dl>
+        <p>UNSW-NB15 is a public network intrusion dataset, widely used to benchmark intrusion detection.</p>
+        <Fragment slot="notes">
+          <p class="note"><span class="meta">read as</span>Accuracy on the test task, average time per inference, and the memory the model needs to run.</p>
+        </Fragment>
+      </Section>
+
+      <Section n="03" title="Why small models" id="why">
+        <p>
+          Production logs are often sensitive, and large models are costly to run next to the systems they monitor. At
+          {' '}{fig['Memory footprint']}, a model like this fits on modest hardware close to the logs. The paper shows that small
+          models can deliver strong security results within tight resource limits.
+        </p>
+      </Section>
+
+      {
+        showCitation && (
+          <Section n="04" title="How to cite" id="cite">
+            <div class="cite">
+              <div class="cite-head">
+                <p class="meta">Plain text</p>
+                <button class="copy no-print" type="button" data-copy aria-label="Copy plain-text citation" hidden>copy</button>
+              </div>
+              <pre data-copy-src>{plain}</pre>
+            </div>
+            <div class="cite">
+              <div class="cite-head">
+                <p class="meta">BibTeX</p>
+                <button class="copy no-print" type="button" data-copy aria-label="Copy BibTeX" hidden>copy</button>
+              </div>
+              <pre data-copy-src>{bibtex}</pre>
+            </div>
+            <p class="visually-hidden" role="status" data-copy-status></p>
+          </Section>
+        )
+      }
+
+      <Section n={showCitation ? '05' : '04'} title="Links" id="links">
+        <ul>
+          <li><a href={PAPER.announcement} rel="noopener">Paper announcement on LinkedIn</a></li>
+          <li><a href="/research/">Research interests</a></li>
+          <li>Questions about the paper: <a href={`mailto:${PERSON.email}`}>{PERSON.email}</a></li>
+        </ul>
+      </Section>
+    </div>
+  </div>
+
+  {
+    showCitation && (
+      <script is:inline>
+        (function () {
+          if (!navigator.clipboard) return;
+          var status = document.querySelector('[data-copy-status]');
+          document.querySelectorAll('[data-copy]').forEach(function (btn) {
+            btn.hidden = false;
+            btn.addEventListener('click', function () {
+              var pre = btn.closest('.cite').querySelector('[data-copy-src]');
+              navigator.clipboard.writeText(pre.textContent).then(
+                function () {
+                  btn.textContent = 'copied';
+                  status.textContent = 'Citation copied';
+                  setTimeout(function () { btn.textContent = 'copy'; status.textContent = ''; }, 1600);
+                },
+                function () {
+                  status.textContent = 'Copy failed. Select the text and copy it instead.';
+                },
+              );
+            });
+          });
+        })();
+      </script>
+    )
+  }
+</Base>

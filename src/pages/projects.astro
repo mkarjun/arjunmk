@@ -1,0 +1,76 @@
+---
+import Base from '../layouts/Base.astro';
+import Section from '../components/Section.astro';
+import { PROJECTS } from '../data/profile';
+import { graph, webPageNode, breadcrumbNode, abs, ID } from '../lib/schema';
+
+const title = 'Projects | Arjun Manoj Kumar';
+const description = 'Projects by Arjun Manoj Kumar: Course Creator (an AI course generator), a self-hosted home server lab, the Terraform Starter Guide, and hardware projects.';
+
+const typeFor = (slug: string) => (slug === 'terraform-starter-guide' ? 'LearningResource' : 'CreativeWork');
+
+const jsonLd = graph(
+  webPageNode({
+    type: 'CollectionPage',
+    path: '/projects/',
+    name: title,
+    description,
+    extra: {
+      mainEntity: {
+        '@type': 'ItemList',
+        itemListElement: PROJECTS.map((p, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          item: {
+            '@type': typeFor(p.slug),
+            '@id': `${abs('/projects/')}#${p.slug}`,
+            name: p.name,
+            description: p.oneLiner,
+            url: p.links[0]?.url ?? `${abs('/projects/')}#${p.slug}`,
+            creator: { '@id': ID.person },
+            ...(p.slug === 'terraform-starter-guide' ? { about: 'Terraform', inLanguage: 'en', learningResourceType: 'Course' } : {}),
+          },
+        })),
+      },
+    },
+  }),
+  breadcrumbNode([
+    { name: 'Home', path: '/' },
+    { name: 'Projects', path: '/projects/' },
+  ]),
+);
+---
+
+<Base title={title} description={description} jsonLd={jsonLd}>
+  <div class="wrap">
+    <header class="page-head">
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">home</a></li><li aria-current="page">projects</li></ol></nav>
+      <h1>Projects</h1>
+      <p class="lede">
+        Things I've built outside client work: an AI course generator, a home server lab, a Terraform guide, and two hardware
+        projects from my engineering training.
+      </p>
+    </header>
+
+    <div class="sheet">
+      {PROJECTS.map((p, i) => (
+        <Section n={String(i + 1).padStart(2, '0')} title={p.name} id={p.slug}>
+          <p class="meta" style="margin-top:-.3rem">{p.kind}</p>
+          {p.body.length ? p.body.map((para) => <p>{para}</p>) : <p>{p.oneLiner}</p>}
+          {p.links.length > 0 && (
+            <p>
+              {p.links.map((l) => (
+                <a href={l.url} rel="noopener" class="ext">{l.label}</a>
+              ))}
+            </p>
+          )}
+          <Fragment slot="notes">
+            <ul class="tags" aria-label="Stack">
+              {p.stack.map((s) => <li>{s}</li>)}
+            </ul>
+          </Fragment>
+        </Section>
+      ))}
+    </div>
+  </div>
+</Base>

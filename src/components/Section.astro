@@ -1,0 +1,23 @@
+---
+interface Props {
+  n: string;
+  title: string;
+  id?: string;
+  as?: 'h2' | 'h3';
+}
+const { n, title, id, as: H = 'h2' } = Astro.props;
+const headingId = id ? `${id}-title` : undefined;
+---
+
+<section class="sec" id={id} aria-labelledby={headingId}>
+  <p class="sec-label" aria-hidden="true"><span class="n">{n}</span><span>{title.toLowerCase()}</span></p>
+  <div class="sec-body">
+    <H id={headingId}>{title}</H>
+    <slot />
+  </div>
+  {Astro.slots.has('notes') && (
+    <div class="sec-notes">
+      <slot name="notes" />
+    </div>
+  )}
+</section>

@@ -1,0 +1,183 @@
+---
+import Base from '../layouts/Base.astro';
+import Section from '../components/Section.astro';
+import PaperCard from '../components/PaperCard.astro';
+import { PERSON, EXPERIENCE, PROJECTS, EDUCATION, PAPER, yearsOfExperience, formatDate, formatMonthLong, currentRole, role, tenureWords, year, clientList, paperStatus, isFirstAuthor } from '../data/profile';
+import { getArticles, lastContentDate } from '../lib/articles';
+import { graph, webPageNode, ID } from '../lib/schema';
+
+const years = yearsOfExperience();
+const title = 'Arjun Manoj Kumar | DevOps Engineer, Cloud & MLOps';
+const description = `Arjun Manoj Kumar is a DevOps Engineer in Kerala, India, with ${years}+ years on AWS, Azure, GCP, Terraform and Kubernetes, moving into MLOps and AI infrastructure.`;
+const allArticles = await getArticles();
+const articles = allArticles.slice(0, 3);
+const featured = PROJECTS.filter((p) => p.featured);
+const now = currentRole();
+const prev = role('abilytics');
+const status = paperStatus();
+const updated = lastContentDate(allArticles);
+
+const jsonLd = graph(
+  webPageNode({
+    type: 'ProfilePage',
+    path: '/',
+    name: title,
+    description,
+    extra: { mainEntity: { '@id': ID.person }, dateModified: updated },
+  }),
+);
+---
+
+<Base title={title} description={description} ogType="profile" jsonLd={jsonLd} lastUpdated={updated}>
+  <Fragment slot="head">
+    <script is:inline>
+      // Old single-page links (v2) pointed at #faq, #speaking and #blog. Send them to their new pages before paint.
+      (function () {
+        var map = { '#faq': '/about/#faq', '#speaking': '/research/slm-industrial-security/', '#blog': '/writing/', '#skills': '/about/#skills', '#education': '/about/#education', '#about': '/about/' };
+        var to = map[location.hash];
+        if (to) location.replace(to);
+      })();
+    </script>
+  </Fragment>
+  <div class="wrap">
+    <div class="hero">
+      <nav class="hero-index" aria-label="On this page">
+        <ol>
+          <li><a href="#now">01 now</a></li>
+          <li><a href="#direction">02 direction</a></li>
+          <li><a href="#research">03 research</a></li>
+          <li><a href="#projects">04 projects</a></li>
+          <li><a href="#writing">05 writing</a></li>
+          <li><a href="#experience">06 experience</a></li>
+          <li><a href="#contact">07 contact</a></li>
+        </ol>
+      </nav>
+      <div class="hero-main">
+        <p class="meta" style="margin:0 0 1rem">DevOps · MLOps · AI infrastructure</p>
+        <h1>Arjun Manoj Kumar</h1>
+        <p class="role">DevOps Engineer at {PERSON.employer}, moving into MLOps and AI&nbsp;infrastructure.</p>
+        <p class="lede">
+          I've spent {years}+ years building and running production infrastructure on AWS, Azure and Google Cloud with
+          Terraform, Kubernetes and CI/CD. I'm now taking that into machine learning. I {isFirstAuthor() ? 'was first author on' : 'co-authored'} an {PAPER.venue} paper on
+          fine-tuning a small language model for security log analysis, and I write about RAG on Databricks and running open
+          models on Amazon Bedrock and Ollama.
+        </p>
+        <p class="status">Open to MLOps, AI infrastructure and applied R&amp;D roles</p>
+        <div class="actions">
+          <a class="btn" href={`mailto:${PERSON.email}`}>Email me</a>
+          <a class="btn ghost" href={PERSON.calendly} rel="noopener">Book a call</a>
+          <a href="/resume/" class="arrow">Resume </a>
+        </div>
+      </div>
+      <figure class="photo">
+        <picture>
+          <source srcset={PERSON.photo.webp} type="image/webp" />
+          <img src={PERSON.photo.jpg} width={PERSON.photo.width} height={PERSON.photo.height} alt="Portrait of Arjun Manoj Kumar" decoding="async" />
+        </picture>
+        <figcaption>{PERSON.city}, {PERSON.region}</figcaption>
+      </figure>
+    </div>
+
+    <div class="sheet">
+      <Section n="01" title="Now" id="now">
+        <p>
+          Since {formatMonthLong(now.start)} I've been a {now.title} at {now.company}. Before that I spent {tenureWords(prev)}
+          at {prev.company} in {prev.location} on client infrastructure for {clientList(prev)}, and built an AI-based web app
+          there that generates infrastructure architecture.
+        </p>
+        <p>Alongside that, I run a home server lab and I'm learning quantum computing from the basics.</p>
+        <Fragment slot="notes">
+          <p class="note"><span class="meta">based in</span>Kozhikode (Calicut), Kerala, India. Grew up in the UAE.</p>
+          <p class="note"><span class="meta">education</span>{EDUCATION.map((e) => `${e.degree}, ${e.school}${e.location ? `, ${e.location}` : ''}.`).join(' ')}</p>
+        </Fragment>
+      </Section>
+
+      <Section n="02" title="Direction" id="direction">
+        <p>
+          I want to work on the infrastructure side of machine learning: training, deploying, monitoring and paying for models
+          with the same care as any other system in production.
+        </p>
+        <figure class="plate">
+          <ol class="layers">
+            <li>
+              <span class="tag"><b>Foundation</b> · 2020 to now</span>
+              <h3>Cloud and platform engineering</h3>
+              <p>AWS, Azure and Google Cloud. Terraform, Kubernetes, Docker, Jenkins and GitHub Actions. Migrations, uptime and cost work across {years}+ years.</p>
+            </li>
+            <li class="now">
+              <span class="tag"><b>Now</b> · building on it</span>
+              <h3>MLOps and AI infrastructure</h3>
+              <p>Fine-tuning and evaluating models, retrieval pipelines, and running open models reliably and at a sensible cost.</p>
+            </li>
+            <li>
+              <span class="tag"><b>Direction</b> · where it leads</span>
+              <h3>Applied R&amp;D</h3>
+              <p>Research on efficient models for operations work, starting with small language models for security log analysis.</p>
+            </li>
+          </ol>
+          <figcaption><b>Fig. 1.</b> Where the work sits. Each layer builds on the one below it.</figcaption>
+        </figure>
+      </Section>
+
+      <Section n="03" title="Research" id="research">
+        <PaperCard />
+        <Fragment slot="notes">
+          <p class="note"><span class="meta">status</span>{status.url ? <a href={status.url}>{status.text}</a> : status.text}</p>
+          <p class="note"><span class="meta">interests</span>Small models in production, LLMs for operations work, and MLOps on modest hardware. <a href="/research/">Research interests</a></p>
+        </Fragment>
+      </Section>
+
+      <Section n="04" title="Projects" id="projects">
+        <ul class="projects">
+          {featured.map((p) => (
+            <li>
+              <span class="meta">{p.kind}</span>
+              <h3><a href={`/projects/#${p.slug}`}>{p.name}</a></h3>
+              <p>{p.oneLiner}</p>
+            </li>
+          ))}
+        </ul>
+        <p class="more"><a href="/projects/" class="arrow">All projects </a></p>
+      </Section>
+
+      <Section n="05" title="Writing" id="writing">
+        <ul class="entries dated">
+          {articles.map((a) => (
+            <li>
+              <span class="when meta">{formatDate(a.date)}</span>
+              <div>
+                <h3><a href={a.url} rel="noopener">{a.title.replace(/Part (\d)/, 'Part\u00a0$1')}</a></h3>
+                <p>{a.summary}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p class="more"><a href="/writing/" class="arrow">All writing </a></p>
+      </Section>
+
+      <Section n="06" title="Experience" id="experience">
+        <ul class="entries dated">
+          {EXPERIENCE.map((r) => (
+            <li>
+              <span class="when meta">{year(r.start)}{r.end ? `–${year(r.end)}` : '–now'}</span>
+              <div>
+                <h3 style="font-family:var(--sans);font-size:1.02rem">{r.title}, {r.company}</h3>
+                <p>{r.highlights[0]?.client ? `Client work for ${r.highlights.filter((h) => h.client).map((h) => h.client).join(', ')}.` : r.summary ?? `Joined ${formatMonthLong(r.start)}.`}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p class="more"><a href="/resume/" class="arrow">Full resume </a></p>
+      </Section>
+
+      <Section n="07" title="Contact" id="contact">
+        <p>
+          Email is the quickest way to reach me: <a href={`mailto:${PERSON.email}`}>{PERSON.email}</a>. You can also
+          <a href={PERSON.calendly} rel="noopener">book a call on Calendly</a> or message me on
+          <a href={PERSON.profiles[0].url} rel="me noopener">LinkedIn</a>.
+        </p>
+      </Section>
+    </div>
+  </div>
+
+</Base>

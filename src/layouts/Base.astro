@@ -1,0 +1,178 @@
+---
+import '@fontsource-variable/source-serif-4/wght.css';
+import '@fontsource/ibm-plex-sans/latin-400.css';
+import '@fontsource/ibm-plex-sans/latin-600.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '../styles/global.css';
+import serifWoff from '@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2?url';
+import sansWoff from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url';
+
+import { SITE, PERSON, NAV, formatDate } from '../data/profile';
+import { abs } from '../lib/schema';
+
+interface Props {
+  title: string;
+  ogTitle?: string;
+  description: string;
+  ogType?: 'website' | 'article' | 'profile';
+  ogImage?: string;
+  ogImageAlt?: string;
+  jsonLd?: unknown;
+  noindex?: boolean;
+  /** YYYY-MM-DD shown in the footer; pages that list feed posts pass their own date. */
+  lastUpdated?: string;
+}
+
+const {
+  title,
+  ogTitle = title,
+  description,
+  ogType = 'website',
+  ogImage = SITE.ogImage,
+  ogImageAlt = `${PERSON.name}, ${PERSON.jobTitle} moving into MLOps and AI infrastructure`,
+  jsonLd,
+  noindex = false,
+  lastUpdated = SITE.lastUpdated,
+} = Astro.props;
+
+const path = Astro.url.pathname;
+const canonical = abs(path === '/404/' || path === '/404.html' ? '/404/' : path);
+// aria-current="page" for the page itself, "true" for the section a sub-page belongs to.
+const currentState = (href: string) => (path === href ? 'page' : path.startsWith(href) ? 'true' : undefined);
+const json = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : null;
+---
+
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={PERSON.name} />
+    {noindex ? <meta name="robots" content="noindex, follow" /> : <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />}
+    {!noindex && <link rel="canonical" href={canonical} />}
+    <link rel="preload" href={serifWoff} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sansWoff} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" href="/sitemap.xml" type="application/xml" />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
+    <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121417" media="(prefers-color-scheme: dark)" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:title" content={ogTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={abs(ogImage)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={ogTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={abs(ogImage)} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
+
+    {PERSON.profiles.map((p) => <link rel="me" href={p.url} />)}
+    <link rel="me" href={`mailto:${PERSON.email}`} />
+    <slot name="head" />
+
+    <script is:inline data-cfasync="false">
+      (function () {
+        var root = document.documentElement;
+        root.classList.add('js');
+        try {
+          var t = localStorage.getItem('theme');
+          if (t === 'light' || t === 'dark') {
+            root.setAttribute('data-theme', t);
+            document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
+              m.setAttribute('content', t === 'dark' ? '#121417' : '#fbfaf7');
+            });
+          }
+        } catch (e) {}
+      })();
+    </script>
+    {json && <script type="application/ld+json" set:html={json} />}
+  </head>
+  <body>
+    <!--email_off-->
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="/" aria-label={`${PERSON.name}, home`}>
+          <span class="brand-name">{PERSON.name}</span>
+          <span class="brand-handle" aria-hidden="true">~/mkarjun</span>
+        </a>
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            {
+              NAV.map((n) => (
+                <li>
+                  <a href={n.href} aria-current={currentState(n.href)}>
+                    {n.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme">
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor" /></svg>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <div>
+          <p style="margin:0 0 .35rem"><strong>{PERSON.name}</strong> · {PERSON.jobTitle} · {PERSON.city}, {PERSON.region}, {PERSON.country}</p>
+          <p class="meta" style="margin:0">Last updated {formatDate(lastUpdated)} · <a href="/llms.txt">llms.txt</a> · <a href="https://github.com/mkarjun/arjunmk" rel="noopener">source</a></p>
+        </div>
+        <ul class="footer-links" aria-label="Elsewhere">
+          <li><a href={`mailto:${PERSON.email}`}>{PERSON.email}</a></li>
+          {PERSON.profiles.map((p) => <li><a href={p.url} rel="me noopener">{p.label}</a></li>)}
+        </ul>
+      </div>
+    </footer>
+    <!--/email_off-->
+
+    <script is:inline>
+      (function () {
+        var btn = document.querySelector('[data-theme-toggle]');
+        if (!btn) return;
+        var root = document.documentElement;
+        function isDark() {
+          var t = root.getAttribute('data-theme');
+          if (t) return t === 'dark';
+          return window.matchMedia('(prefers-color-scheme: dark)').matches;
+        }
+        function label() {
+          var dark = isDark();
+          btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+          btn.setAttribute('title', dark ? 'Light theme' : 'Dark theme');
+        }
+        label();
+        btn.addEventListener('click', function () {
+          var next = isDark() ? 'light' : 'dark';
+          root.setAttribute('data-theme', next);
+          document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
+            m.setAttribute('content', next === 'dark' ? '#121417' : '#fbfaf7');
+          });
+          try { localStorage.setItem('theme', next); } catch (e) {}
+          label();
+        });
+      })();
+    </script>
+  </body>
+</html>

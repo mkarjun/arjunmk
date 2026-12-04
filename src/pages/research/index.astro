@@ -1,0 +1,69 @@
+---
+import Base from '../../layouts/Base.astro';
+import Section from '../../components/Section.astro';
+import PaperCard from '../../components/PaperCard.astro';
+import { PERSON } from '../../data/profile';
+import { graph, webPageNode, breadcrumbNode, paperNode } from '../../lib/schema';
+
+const title = 'Research | Arjun Manoj Kumar: small language models and MLOps';
+const description = 'An ICAIEI 2026 paper by Arjun Manoj Kumar on small language models for security log analysis, and research interests in small models in production and MLOps.';
+const jsonLd = graph(
+  webPageNode({
+    type: 'CollectionPage',
+    path: '/research/',
+    name: title,
+    description,
+    extra: {
+      mainEntity: {
+        '@type': 'ItemList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            item: paperNode(),
+          },
+        ],
+      },
+    },
+  }),
+  breadcrumbNode([
+    { name: 'Home', path: '/' },
+    { name: 'Research', path: '/research/' },
+  ]),
+);
+---
+
+<Base title={title} description={description} jsonLd={jsonLd}>
+  <div class="wrap">
+    <header class="page-head">
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">home</a></li><li aria-current="page">research</li></ol></nav>
+      <h1>Research</h1>
+      <p class="lede">
+        Applied research on running AI under real production limits: memory, latency, cost and sensitive data. My first paper
+        looks at small language models for security operations.
+      </p>
+    </header>
+
+    <div class="sheet">
+      <Section n="01" title="Papers" id="papers">
+        <PaperCard />
+      </Section>
+
+      <Section n="02" title="Interests" id="interests">
+        <p>Areas I want to work on, in a research role or alongside DevOps work:</p>
+        <ul>
+          <li><strong>Small language models in production.</strong> How much accuracy a compact model keeps on a narrow task, and what it saves in memory, latency and cost.</li>
+          <li><strong>Language models for operations.</strong> Log analysis, incident triage and the other repetitive parts of running systems.</li>
+          <li><strong>MLOps on modest hardware.</strong> Fine-tuning, evaluating and serving models within tight compute budgets.</li>
+        </ul>
+      </Section>
+
+      <Section n="03" title="Collaborate" id="collaborate">
+        <p>
+          I'm open to research collaborations and applied R&amp;D roles. Email
+          <a href={`mailto:${PERSON.email}`}>{PERSON.email}</a> with what you're working on.
+        </p>
+      </Section>
+    </div>
+  </div>
+</Base>
